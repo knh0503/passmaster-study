@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>1장. 요구사항 확인 | PassMaster AI</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #818cf8;
+      --primary-soft: #ede9fe;
+      --secondary: #0ea5e9;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --dark: #1e1b4b;
+      --bg: #f0f4ff;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 20px rgba(79,70,229,0.08);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Pretendard','Noto Sans KR','Apple SD Gothic Neo',sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg,#1e1b4b 0%,#312e81 55%,#4338ca 100%);
+      color: #fff; padding: 40px 20px 32px; text-align: center; position: relative; overflow: hidden;
+    }
+    header::before { content:''; position:absolute; top:-50px; right:-50px; width:220px; height:220px; background:rgba(255,255,255,0.04); border-radius:50%; }
+    header::after  { content:''; position:absolute; bottom:-60px; left:-30px; width:180px; height:180px; background:rgba(255,255,255,0.03); border-radius:50%; }
+    .hd-badge { display:inline-block; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25); border-radius:20px; padding:4px 16px; font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:12px; }
+    header h1 { font-size:24px; font-weight:900; margin-bottom:6px; }
+    header p  { font-size:13px; opacity:.75; }
+
+    /* ── NAV / TOC ── */
+    nav.toc {
+      background:#fff; border-bottom:2px solid var(--border);
+      position: sticky; top:0; z-index:100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      overflow-x:auto; white-space:nowrap;
+    }
+    .toc-inner { display:flex; padding:0 12px; }
+    .toc-btn {
+      flex-shrink:0; padding:13px 14px;
+      border:none; background:none; font-size:12px; font-weight:600; color:var(--muted);
+      cursor:pointer; border-bottom:3px solid transparent; transition:all .2s; white-space:nowrap;
+    }
+    .toc-btn.active { color:var(--primary); border-bottom-color:var(--primary); }
+    .toc-btn:hover:not(.active) { color:var(--primary-light); }
+
+    /* ── MAIN ── */
+    main { max-width:900px; margin:0 auto; padding:28px 16px 72px; }
+    .section { display:none; }
+    .section.active { display:block; }
+
+    /* ── CARD ── */
+    .card { background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); border:1px solid var(--border); padding:24px; margin-bottom:18px; }
+
+    /* ── SECTION HEADING ── */
+    .sec-title { display:flex; align-items:center; gap:10px; font-size:18px; font-weight:800; color:var(--dark); margin-bottom:18px; }
+    .sec-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+    .ic-indigo { background:rgba(79,70,229,.12); }
+    .ic-sky    { background:rgba(14,165,233,.12); }
+    .ic-green  { background:rgba(34,197,94,.12); }
+    .ic-amber  { background:rgba(245,158,11,.12); }
+    .ic-rose   { background:rgba(244,63,94,.12); }
+
+    /* grade badges */
+    .grade { display:inline-block; font-size:10px; font-weight:700; padding:2px 8px; border-radius:20px; margin-left:6px; vertical-align:middle; }
+    .ga { background:#fef3c7; color:#b45309; }
+    .gb { background:#dbeafe; color:#1d4ed8; }
+    .gc { background:#f1f5f9; color:#64748b; }
+
+    /* ── CONCEPT BLOCK ── */
+    .concept { border-left:4px solid var(--primary); padding:14px 16px; background:#f8f7ff; border-radius:0 10px 10px 0; margin-bottom:14px; }
+    .concept .con-title { font-size:14px; font-weight:800; color:var(--dark); margin-bottom:4px; display:flex; align-items:center; gap:6px; }
+    .concept .con-body  { font-size:13px; color:var(--text); }
+    .concept.sky  { border-left-color:var(--secondary); background:#f0f9ff; }
+    .concept.green{ border-left-color:var(--success);   background:#f0fdf4; }
+    .concept.amber{ border-left-color:var(--warning);   background:#fffbeb; }
+    .concept.rose { border-left-color:var(--danger);    background:#fff1f2; }
+
+    /* ── TABLE ── */
+    .tbl { width:100%; border-collapse:separate; border-spacing:0; border-radius:12px; overflow:hidden; border:1px solid var(--border); margin:12px 0; font-size:13px; }
+    .tbl th { padding:10px 14px; background:#1e1b4b; color:#fff; font-size:12px; font-weight:700; text-align:left; }
+    .tbl th:first-child { border-radius:0; }
+    .tbl td { padding:10px 14px; border-top:1px solid var(--border); vertical-align:top; }
+    .tbl tr:hover td { background:#f9fafb; }
+    .tbl td.label { font-weight:700; color:var(--primary); white-space:nowrap; }
+    .tbl td.center { text-align:center; }
+
+    /* ── FORMULA BOX ── */
+    .formula { background:#1e1b4b; color:#c7d2fe; border-radius:10px; padding:16px 18px; font-family:'Fira Code','Consolas',monospace; font-size:13px; line-height:2; margin:12px 0; overflow-x:auto; }
+    .formula .kw { color:#818cf8; }
+    .formula .val{ color:#34d399; }
+    .formula .cmt{ color:#64748b; }
+
+    /* ── FLOW STEPS ── */
+    .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
+    .flow-step { background:var(--primary-soft); color:var(--primary); border-radius:8px; padding:7px 14px; font-size:13px; font-weight:700; }
+    .flow-arr  { color:var(--muted); font-size:16px; }
+
+    /* ── VALUE LIST ── */
+    .val-list { list-style:none; }
+    .val-list li { display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); font-size:13px; }
+    .val-list li:last-child { border-bottom:none; }
+    .val-list li .vl-key { font-weight:700; color:var(--primary); min-width:90px; }
+
+    /* ── ACCORDION (기출) ── */
+    .acc-item { border:1.5px solid var(--border); border-radius:12px; margin-bottom:10px; overflow:hidden; }
+    .acc-header { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; cursor:pointer; background:#fafbff; transition:background .2s; user-select:none; }
+    .acc-header:hover { background:#f0f4ff; }
+    .acc-header .qnum { font-size:11px; font-weight:700; color:var(--primary); letter-spacing:1px; text-transform:uppercase; margin-right:10px; }
+    .acc-header .qtxt { font-size:13px; font-weight:600; color:var(--dark); flex:1; line-height:1.5; }
+    .acc-header .arrow { font-size:16px; color:var(--muted); transition:transform .25s; }
+    .acc-header.open .arrow { transform:rotate(180deg); }
+    .acc-body { display:none; padding:16px 18px; background:#fff; border-top:1px solid var(--border); font-size:13px; }
+    .acc-body.show { display:block; }
+    .ans-badge { display:inline-block; background:var(--primary-soft); color:var(--primary); font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; margin-bottom:8px; }
+    .ans-text { font-size:13px; line-height:1.75; }
+    .ans-text strong { color:var(--primary); }
+
+    /* ── CHECKLIST ── */
+    .chklist { list-style:none; }
+    .chklist li { display:flex; align-items:flex-start; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; cursor:pointer; transition:background .15s; border-radius:6px; padding-left:4px; }
+    .chklist li:last-child { border-bottom:none; }
+    .chklist li:hover { background:#f8f7ff; }
+    .chk-box { width:20px; height:20px; min-width:20px; border-radius:5px; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; transition:all .2s; margin-top:1px; }
+    .chklist li.done .chk-box { background:var(--success); border-color:var(--success); }
+    .chklist li.done .chk-box::after { content:'✓'; color:#fff; font-size:12px; font-weight:700; }
+    .chklist li.done span { text-decoration:line-through; color:var(--muted); }
+
+    /* ── CMMI STEPS ── */
+    .cmmi { display:flex; flex-direction:column; gap:8px; margin:12px 0; }
+    .cmmi-row { display:flex; align-items:center; gap:12px; }
+    .cmmi-num { width:28px; height:28px; border-radius:50%; background:var(--primary); color:#fff; font-weight:800; font-size:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .cmmi-txt { font-size:13px; }
+    .cmmi-txt strong { color:var(--primary); }
+
+    /* ── UML RELATION TABLE ── */
+    .rel-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; margin-top:12px; }
+    .rel-card { border:1.5px solid var(--border); border-radius:12px; padding:14px 16px; transition:box-shadow .2s, border-color .2s; }
+    .rel-card:hover { box-shadow:0 4px 16px rgba(79,70,229,.12); border-color:var(--primary-light); }
+    .rel-card .rc-name { font-size:13px; font-weight:800; color:var(--dark); margin-bottom:4px; }
+    .rel-card .rc-line { font-size:12px; font-family:monospace; color:var(--primary); background:var(--primary-soft); padding:3px 8px; border-radius:6px; display:inline-block; margin-bottom:6px; }
+    .rel-card .rc-desc { font-size:12px; color:var(--muted); line-height:1.55; }
+
+    /* tip */
+    .tip { background:linear-gradient(135deg,#ede9fe,#e0e7ff); border-left:4px solid var(--primary); border-radius:0 10px 10px 0; padding:12px 16px; font-size:13px; margin:12px 0; }
+    .tip strong { color:var(--primary); }
+
+    /* ── 섹션 내부 소제목 ── */
+    .sub-title { font-size:15px; font-weight:800; color:var(--dark); margin:20px 0 10px; display:flex; align-items:center; gap:6px; }
+    .sub-title::before { content:''; display:inline-block; width:4px; height:16px; background:var(--primary); border-radius:2px; }
+
+    @media(max-width:600px){
+      header h1 { font-size:19px; }
+      .tbl { font-size:12px; }
+      .rel-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="hd-badge">PassMaster AI · 1장</div>
+  <h1>📘 요구사항 확인</h1>
+  <p>핵심 이론 정리 + 기출 문제 완전 분석 (A·B등급 중심)</p>
+</header>
+
+<!-- TOC -->
+<nav class="toc">
+  <div class="toc-inner">
+    <button class="toc-btn active" onclick="show('s1',this)">🔄 개발 모형</button>
+    <button class="toc-btn" onclick="show('s2',this)">⚡ XP</button>
+    <button class="toc-btn" onclick="show('s3',this)">📋 요구사항</button>
+    <button class="toc-btn" onclick="show('s4',this)">🔀 DFD·HIPO</button>
+    <button class="toc-btn" onclick="show('s5',this)">🔗 UML 관계</button>
+    <button class="toc-btn" onclick="show('s6',this)">📊 UML 다이어그램</button>
+    <button class="toc-btn" onclick="show('s7',this)">💰 비용 산정</button>
+    <button class="toc-btn" onclick="show('s8',this)">🏗️ 프로젝트 관리</button>
+    <button class="toc-btn" onclick="show('s9',this)">📝 기출 문제</button>
+    <button class="toc-btn" onclick="show('s10',this)">✅ 암기 체크</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ════ S1: 개발 모형 ════ -->
+<div id="s1" class="section active">
+
+  <div class="card">
+    <div class="sec-title"><span class="sec-icon ic-indigo">🔄</span>소프트웨어 개발 모형</div>
+
+    <div class="concept">
+      <div class="con-title">폭포수 모형 (Waterfall Model) <span class="grade gb">B등급</span></div>
+      <div class="con-body">
+        • <strong>이전 단계로 돌아갈 수 없다</strong>는 전제하에 각 단계를 순서대로 진행<br>
+        • 가장 오래되고 폭넓게 사용된 전통적 모형 → <strong>고전적 생명 주기 모형</strong>이라고도 함<br>
+        • 각 단계 결과를 철저히 검토·승인 후 다음 단계 진행
+      </div>
+    </div>
+
+    <div class="concept sky">
+      <div class="con-title">나선형 모형 (Spiral Model) <span class="grade gb">B등급</span></div>
+      <div class="con-body">
+        • <strong>보헴(Boehm)이 제안</strong> | 다른 이름: <strong>점진적 모형</strong><br>
+        • 나선을 따라 돌듯 <strong>여러 번 반복</strong>하며 점진적으로 완성<br>
+        • <strong>4가지 주요 활동 (순서 암기!):</strong>
+        <div class="flow" style="margin-top:10px;">
+          <span class="flow-step">① 계획 수립</span><span class="flow-arr">→</span>
+          <span class="flow-step">② 위험 분석</span><span class="flow-arr">→</span>
+          <span class="flow-step">③ 개발 및 검증</span><span class="flow-arr">→</span>
+          <span class="flow-step">④ 고객 평가</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept green">
+      <div class="con-title">애자일 모형 (Agile) <span class="grade ga">A등급 ⭐</span></div>
+      <div class="con-body">
+        • 의미: <strong>'민첩한', '기민한'</strong><br>
+        • 고객의 <strong>요구사항 변화에 유연하게 대응</strong>, 일정한 주기를 반복하면서 개발<br>
+        • 특정 방법론이 아닌, 고객과의 소통에 초점을 맞춘 <strong>방법론들의 통칭</strong><br>
+        • 대표 모형: <strong>스크럼(Scrum), XP, 칸반(Kanban), Lean, FDD</strong>
+      </div>
+    </div>
+
+    <div class="sub-title">애자일 4가지 핵심 가치 <span class="grade gb">B등급</span></div>
+    <table class="tbl">
+      <thead><tr><th>우선순위 낮음</th><th style="width:40px; text-align:center;">vs</th><th>우선순위 높음 ⭐</th></tr></thead>
+      <tbody>
+        <tr><td>프로세스와 도구</td><td class="center">〈</td><td class="label">개인과 상호작용</td></tr>
+        <tr><td>방대한 문서</td><td class="center">〈</td><td class="label">실행되는 SW</td></tr>
+        <tr><td>계약 협상</td><td class="center">〈</td><td class="label">고객과 협업</td></tr>
+        <tr><td>계획을 따르기</td><td class="center">〈</td><td class="label">변화에 반응</td></tr>
+      </tbody>
+    </table>
+
+    <div class="tip">🎯 <strong>기출 포인트:</strong> "이전 단계로 돌아갈 수 없다" (폭포수) / "보헴 제안 + 4가지 활동 순서" (나선형) / 애자일 4가지 핵심 가치 빈칸 채우기</div>
+  </div>
+
+</div>
+
+<!-- ════ S2: XP ════ -->
+<div id="s2" class="section">
+
+  <div class="card">
+    <div class="sec-title"><span class="sec-icon ic-sky">⚡</span>XP (eXtreme Programming)</div>
+
+    <div class="concept">
+      <div class="con-title">XP 개념 <span class="grade gb">B등급</span></div>
+      <div class="con-body">
+        • 수시로 발생하는 고객 요구사항에 <strong>유연하게 대응</strong><br>
+        • 고객의 참여와 개발 과정의 반복을 <strong>극대화</strong>하여 생산성 향상<br>
+        • 짧고 반복적인 개발 주기, <strong>단순한 설계</strong>, 고객의 <strong>적극적 참여</strong>
+      </div>
+    </div>
+
+    <div class="sub-title">XP 5가지 핵심 가치</div>
+    <div class="flow">
+      <span class="flow-step">의사소통</span>
+      <span class="flow-step">단순성</span>
+      <span class="flow-step">용기</span>
+      <span class="flow-step">존중</span>
+      <span class="flow-step">피드백</span>
+    </div>
+
+    <div class="sub-title">XP 주요 실천 방법 (Practice) <span class="grade ga">A등급 ⭐</span></div>
+    <table class="tbl">
+      <thead><tr><th style="width:46%">실천 방법 (영어)</th><th>설명 & 핵심 키워드</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="label">Pair Programming<br><span style="font-weight:400;color:var(--muted);font-size:12px;">짝 프로그래밍</span></td>
+          <td>두 사람이 함께 프로그래밍, <strong>개발 책임 공동 분담</strong></td>
+        </tr>
+        <tr>
+          <td class="label">Collective Ownership<br><span style="font-weight:400;color:var(--muted);font-size:12px;">공동 코드 소유</span></td>
+          <td>개발 코드의 권한·책임을 <strong>팀 전체가 공동 소유</strong></td>
+        </tr>
+        <tr>
+          <td class="label">Test-Driven Development<br><span style="font-weight:400;color:var(--muted);font-size:12px;">TDD · 테스트 주도 개발</span></td>
+          <td>실제 코드 작성 <strong>전에</strong> 테스트 케이스 먼저 작성 ⭐</td>
+        </tr>
+        <tr>
+          <td class="label">Continuous Integration<br><span style="font-weight:400;color:var(--muted);font-size:12px;">계속적인 통합</span></td>
+          <td>작업이 마무리될 때마다 <strong>지속적으로 통합</strong></td>
+        </tr>
+        <tr>
+          <td class="label">Refactoring<br><span style="font-weight:400;color:var(--muted);font-size:12px;">리팩토링</span></td>
+          <td><strong>기능 변경 없이</strong> 시스템 재구성 → 코드 이해·수정 용이 ⭐</td>
+        </tr>
+        <tr>
+          <td class="label">Small Releases<br><span style="font-weight:400;color:var(--muted);font-size:12px;">소규모 릴리즈</span></td>
+          <td>릴리즈 기간을 짧게 반복 → 고객 요구 변화에 <strong>신속 대응</strong></td>
+        </tr>
+        <tr>
+          <td class="label">Whole Team<br><span style="font-weight:400;color:var(--muted);font-size:12px;">전체 팀</span></td>
+          <td>모든 구성원(<strong>고객 포함</strong>)이 각자 역할과 책임 보유</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="tip">🎯 <strong>기출 포인트:</strong> "리팩토링 = 기능 변경 없이 재구성" / "TDD = 테스트 케이스 먼저" / 실천 방법 영·한 매칭</div>
+  </div>
+
+</div>
+
+<!-- ════ S3: 요구사항 ════ -->
+<div id="s3" class="section">
+
+  <div class="card">
+    <div class="sec-title"><span class="sec-icon ic-green">📋</span>기능·비기능 요구사항</div>
+
+    <div class="concept green">
+      <div class="con-title">기능 요구사항 (Functional Requirements) <span class="grade ga">A등급 ⭐</span></div>
+      <div class="con-body">
+        • 시스템이 <strong>무엇을 하는지</strong>, 어떤 <strong>기능</strong>을 하는지와 관련된 요구사항<br>
+        • 시스템의 입력·출력으로 무엇이 포함되어야 하는지<br>
+        • 시스템이 어떤 데이터를 저장하거나 연산을 수행해야 하는지<br>
+        • 시스템이 <strong>반드시 수행해야 하는 기능</strong><br>
+        • 사용자가 시스템을 통해 <strong>제공받기를 원하는 기능</strong>
+      </div>
+    </div>
+
+    <div class="concept amber">
+      <div class="con-title">비기능 요구사항 (Non-functional Requirements) <span class="grade ga">A등급 ⭐</span></div>
+      <div class="con-body">
+        • <strong>품질이나 제약사항</strong>과 관련된 요구사항
+        <table class="tbl" style="margin-top:10px;">
+          <thead><tr><th colspan="2">비기능 요구사항 항목</th></tr></thead>
+          <tbody>
+            <tr><td class="label">시스템 장비 구성</td><td>HW, SW, 네트워크 장비 구성</td></tr>
+            <tr><td class="label">성능</td><td>처리 속도, 응답 시간, 처리량 등</td></tr>
+            <tr><td class="label">인터페이스</td><td>사용자·시스템·하드웨어 인터페이스</td></tr>
+            <tr><td class="label">데이터</td><td>데이터를 구축하기 위해 필요한 요구사항</td></tr>
+            <tr><td class="label">테스트</td><td>시스템 검증·테스트 관련</td></tr>
+            <tr><td class="label">보안</td><td>접근 제어, 인증, 암호화 등</td></tr>
+            <tr><td class="label">품질</td><td>가용성, 정합성, 상호 호환성, 대응성, 이식성, 확장성, 보안성</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="concept">
+      <div class="con-title">요구사항 분석 (Requirement Analysis) <span class="grade gc">C등급</span></div>
+      <div class="con-body">
+        • 소프트웨어 개발의 <strong>실제적인 첫 단계</strong><br>
+        • 사용자의 요구사항을 이해하고 <strong>문서화</strong>하는 활동<br>
+        • 사용자 요구의 타당성 조사 및 비용·일정에 대한 제약 설정
+      </div>
+    </div>
+
+    <div class="tip">🎯 <strong>기출 포인트:</strong> 기능 vs 비기능 구분 / 비기능 요구사항 항목 나열 / "품질 요구사항" 세부 항목</div>
+  </div>
+
+</div>
+
+<!-- ════ S4: DFD·HIPO ════ -->
+<div id="s4" class="section">
+
+  <div class="card">
+    <div class="sec-title"><span class="sec-icon ic-amber">🔀</span>자료 흐름도 (DFD) · HIPO</div>
+
+    <div class="sub-title">자료 흐름도 구성 요소 <span class="grade ga">A등급 ⭐</span></div>
+    <table class="tbl">
+      <thead><tr><th>구성 요소</th><th>기호</th><th>의미</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="label">프로세스<br>(Process)</td>
+          <td class="center" style="font-size:22px;">○</td>
+          <td>자료를 변환시키는 처리 과정<br><strong>처리, 기능, 변환, 버블</strong>이라고도 함 ⭐</td>
+        </tr>
+        <tr>
+          <td class="label">자료 흐름<br>(Data Flow)</td>
+          <td class="center" style="font-size:18px;">→</td>
+          <td>자료의 이동(흐름)이나 연관관계</td>
+        </tr>
+        <tr>
+          <td class="label">자료 저장소<br>(Data Store)</td>
+          <td class="center" style="font-size:18px;">〓</td>
+          <td>시스템의 자료 저장소 (파일, 데이터베이스)</td>
+        </tr>
+        <tr>
+          <td class="label">단말<br>(Terminator)</td>
+          <td class="center" style="font-size:18px;">□</td>
+          <td>시스템과 교신하는 <strong>외부 개체</strong><br>입력 데이터 생성, 출력 데이터 수신</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="concept sky" style="margin-top:18px;">
+      <div class="con-title">HIPO <span class="grade gb">B등급</span></div>
+      <div class="con-body">
+        • <strong>HIPO = Hierarchy Input Process Output</strong><br>
+        • 시스템의 분석 및 설계, 문서화에 사용되는 기법<br>
+        • 시스템 실행 과정인 <strong>입력·처리·출력</strong>의 기능을 표현<br>
+        • <strong>하향식 소프트웨어 개발</strong>을 위한 문서화 도구<br>
+        • 시스템 기능을 여러 고유 모듈로 분할 + 계층 구조로 표현 → <strong>HIPO Chart</strong>
+      </div>
+    </div>
+
+    <div class="tip">🎯 <strong>기출 포인트:</strong> DFD 4가지 기호 매칭 / "버블 = 프로세스" / "단말 = 외부 개체" / HIPO 영문 풀이 / "하향식 문서화 도구"</div>
+  </div>
+
+</div>
+
+<!-- ════ S5: UML 관계 ════ -->
+<div id="s5" class="section">
+
+  <div class="card">
+    <div class="sec-title"><span class="sec-icon ic-rose">🔗</span>UML 관계 (Relationship)</div>
+
+    <div class="rel-grid">
+      <div class="rel-card">
+        <div class="rc-name">연관 관계 (Association) <span class="grade ga">A</span></div>
+        <div class="rc-line">─────────▶ 실선</div>
+        <div class="rc-desc">2개 이상의 사물이 <strong>서로 관련</strong>되어 있는 관계<br>방향성은 화살표, 양방향이면 화살표 생략<br>다중도를 선 위에 표기</div>
+      </div>
+      <div class="rel-card">
+        <div class="rc-name">집합 관계 (Aggregation) <span class="grade ga">A</span></div>
+        <div class="rc-line">─────────◇ 빈 마름모</div>
+        <div class="rc-desc">하나의 사물이 다른 사물에 <strong>포함</strong>되어 있는 관계<br>포함하는 쪽과 포함되는 쪽이 <strong>서로 독립적</strong><br>부분 → 전체 방향으로 속이 빈 마름모</div>
+      </div>
+      <div class="rel-card">
+        <div class="rc-name">포함 관계 (Composition)</div>
+        <div class="rc-line">─────────◆ 채운 마름모</div>
+        <div class="rc-desc">집합 관계와 유사하지만 포함되는 쪽이 <strong>독립적으로 존재 불가</strong><br>전체가 소멸되면 부분도 소멸 (강한 결합)</div>
+      </div>
+      <div class="rel-card">
+        <div class="rc-name">일반화 관계 (Generalization) <span class="grade ga">A</span></div>
+        <div class="rc-line">─────────▷ 빈 화살표</div>
+        <div class="rc-desc">더 일반적이거나 더 구체적인 관계 (상속)<br>구체적(하위) → 일반적(상위) 방향으로 속이 빈 화살표<br>예) 아메리카노·에스프레소 → 커피</div>
+      </div>
+      <div class="rel-card">
+        <div class="rc-name">의존 관계 (Dependency) <span class="grade ga">A</span></div>
+        <div class="rc-line">- - - - - ▶ 점선</div>
+        <div class="rc-desc"><strong>짧은 시간 동안만</strong> 연관 유지<br>소유 관계 아님, 한 사물의 변화가 다른 사물에 영향<br>영향 받는 쪽 → 영향 주는 쪽으로 점선 화살표</div>
+      </div>
+    </div>
+
+    <div class="tip" style="margin-top:16px;">🎯 <strong>기출 포인트:</strong> 연결선 기호 구분 / 집합 vs 포함 (독립적 vs 종속적) / 의존 관계 = "짧은 시간, 매개 변수로 사용"</div>
+  </div>
+
+</div>
+
+<!-- ════ S6: UML 다이어그램 ════ -->
+<div id="s6" class="section">
+
+  <div class="card">
+    <div class="sec-title"><span class="sec-icon ic-indigo">📊</span>UML 다이어그램 종류</div>
+
+    <div class="sub-title">구조적 다이어그램 <span class="grade ga">A등급 ⭐</span></div>
+    <table class="tbl">
+      <thead><tr><th style="width:35%">다이어그램</th><th>설명</th></tr></thead>
+      <tbody>
+        <tr><td class="label">클래스 (Class)</td><td>클래스와 속성, 클래스 간 관계 표현</td></tr>
+        <tr><td class="label">객체 (Object)</td><td>특정 시점의 객체와 관계. <strong>럼바우 객체 모델링</strong> 활용</td></tr>
+        <tr><td class="label">컴포넌트 (Component)</td><td>컴포넌트 간 관계·인터페이스. <strong>구현 단계</strong> 사용</td></tr>
+        <tr><td class="label">배치 (Deployment)</td><td>물리적 요소들의 위치 표현. <strong>구현 단계</strong> 사용</td></tr>
+        <tr><td class="label">복합체 구조</td><td>클래스/컴포넌트의 내부 구조 표현</td></tr>
+        <tr><td class="label">패키지 (Package) ⭐</td><td>패키지 간의 의존 관계 표현</td></tr>
+      </tbody>
+    </table>
+
+    <div class="sub-title" style="margin-top:18px;">행위 다이어그램 <span class="grade gb">B등급</span></div>
+    <table class="tbl">
+      <thead><tr><th style="width:35%">다이어그램</th><th>설명</th></tr></thead>
+      <tbody>
+        <tr><td class="label">유스케이스 (Use Case)</td><td>사용자 요구 분석, <strong>기능 모델링</strong>. 액터 + 유스케이스 구성</td></tr>
+        <tr><td class="label">순차 (Sequence)</td><td>객체들이 주고받는 <strong>메시지를 시간 순서</strong>로 표현</td></tr>
+        <tr><td class="label">커뮤니케이션</td><td>메시지 + 객체 간 <strong>연관 관계</strong> 표현</td></tr>
+        <tr><td class="label">상태 (State)</td><td>객체의 <strong>상태 변화</strong>. <strong>럼바우 동적 모델링</strong> 활용</td></tr>
+        <tr><td class="label">활동 (Activity)</td><td>시스템 기능의 <strong>처리 로직·흐름</strong>을 순서에 따라 표현</td></tr>
+        <tr><td class="label">타이밍 (Timing)</td><td>객체 상태 변화와 <strong>시간 제약</strong> 명시적 표현</td></tr>
+      </tbody>
+    </table>
+
+    <div class="sub-title" style="margin-top:18px;">패키지 다이어그램 스테레오 타입 <span class="grade ga">A등급</span></div>
+    <table class="tbl">
+      <thead><tr><th>스테레오 타입</th><th>의미</th></tr></thead>
+      <tbody>
+        <tr><td class="label">&lt;&lt;import&gt;&gt;</td><td>패키지에 포함된 객체들을 <strong>직접 가져와서</strong> 이용</td></tr>
+        <tr><td class="label">&lt;&lt;access&gt;&gt;</td><td><strong>인터페이스를 통해</strong> 패키지 내 객체에 접근하여 이용</td></tr>
+      </tbody>
+    </table>
+
+    <div class="sub-title" style="margin-top:18px;">클래스 다이어그램 구성 요소 <span class="grade ga">A등급 ⭐</span></div>
+    <table class="tbl">
+      <thead><tr><th>구성 요소</th><th>설명</th></tr></thead>
+      <tbody>
+        <tr><td class="label">클래스 (Class)</td><td>이름 / 속성 / 오퍼레이션(메소드)의 <strong>3구획</strong>으로 표현</td></tr>
+        <tr><td class="label">속성 (Attribute)</td><td>클래스의 <strong>상태나 정보</strong>를 표현</td></tr>
+        <tr><td class="label">오퍼레이션 (Operation)</td><td>클래스가 수행할 수 있는 동작. <strong>함수(메소드)</strong>라고도 함</td></tr>
+        <tr><td class="label">제약조건</td><td>입력값 제약조건, 사전/사후 조건 → <strong>중괄호 { }</strong> 이용</td></tr>
+      </tbody>
+    </table>
+
+    <div class="tip">🎯 <strong>기출 포인트:</strong> 구조적 vs 행위적 다이어그램 분류 / 럼바우 연계 (객체→객체 다이어그램, 상태→상태 다이어그램) / import vs access</div>
+  </div>
+
+</div>
+
+<!-- ════ S7: 비용 산정 ════ -->
+<div id="s7" class="section">
+
+  <div class="card">
+    <div class="sec-title"><span class="sec-icon ic-amber">💰</span>비용 산정 기법</div>
+
+    <div class="concept green">
+      <div class="con-title">LOC 기법 <span class="grade ga">A등급 ⭐</span></div>
+      <div class="con-body">
+        • <strong>LOC = source Line Of Code (원시 코드 라인 수)</strong><br>
+        • 각 기능의 원시 코드 라인 수의 <strong>비관치, 낙관치, 기대치</strong>를 측정하여 예측치 산출
+      </div>
+    </div>
+
+    <div class="sub-title">산정 공식 (필수 암기!)</div>
+    <div class="formula">
+<span class="kw">노력(인월)</span>   = 개발 기간 × 투입 인원
+             = LOC / 1인당 월평균 생산 코드 라인 수
+
+<span class="kw">개발 비용</span>   = 노력(인월) × 단위 비용(1인당 월평균 인건비)
+
+<span class="kw">개발 기간</span>   = 노력(인월) / 투입 인원
+
+<span class="kw">생산성</span>      = LOC / 노력(인월)
+    </div>
+
+    <div class="concept sky" style="margin-top:18px;">
+      <div class="con-title">COCOMO 모형 <span class="grade gb">B등급</span></div>
+      <div class="con-body">
+        • <strong>COCOMO = COnstructive COst MOdel</strong><br>
+        • <strong>보헴(Boehm)이 제안</strong><br>
+        • <strong>LOC(원시 코드 라인 수)</strong>에 의한 비용 산정<br>
+        • 결과: 프로젝트 완성에 필요한 <strong>노력(Man-Month)</strong>으로 표현
+      </div>
+    </div>
+
+    <div class="sub-title">COCOMO 소프트웨어 개발 유형 <span class="grade gb">B등급</span></div>
+    <table class="tbl">
+      <thead><tr><th>유형</th><th>규모</th><th>특징</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="label">조직형<br>(Organic)</td>
+          <td>5만 라인 이하</td>
+          <td>중·소 규모, 사무·업무·과학용 응용 SW</td>
+        </tr>
+        <tr>
+          <td class="label">반분리형<br>(Semi-Detached)</td>
+          <td>30만 라인 이하</td>
+          <td>조직형과 내장형의 <strong>중간</strong>. 컴파일러·유틸리티 개발</td>
+        </tr>
+        <tr>
+          <td class="label">내장형<br>(Embedded)</td>
+          <td>30만 라인 이상</td>
+          <td>초대형 규모. 신호기·미사일·실시간 처리 시스템</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="concept" style="margin-top:18px;">
+      <div class="con-title">Putnam 모형 <span class="grade gc">C등급</span></div>
+      <div class="con-body">
+        • <strong>푸트남(Putnam)이 제안</strong> | 다른 이름: <strong>생명 주기 예측 모형</strong><br>
+        • 소프트웨어 생명 주기의 <strong>전 과정 동안 사용될 노력의 분포</strong> 예상<br>
+        • <strong>Rayleigh-Norden 곡선</strong>의 노력 분포도를 기초로 함
+      </div>
+    </div>
+
+    <div class="tip">🎯 <strong>기출 포인트:</strong> LOC 공식 직접 계산 문제 자주 출제 (단위: 인월) / COCOMO 3가지 유형 규모 기준 / Putnam = 생명 주기 예측 모형</div>
+  </div>
+
+</div>
+
+<!-- ════ S8: 프로젝트 관리 ════ -->
+<div id="s8" class="section">
+
+  <div class="card">
+    <div class="sec-title"><span class="sec-icon ic-sky">🏗️</span>프로젝트 관리 기법</div>
+
+    <div class="concept sky">
+      <div class="con-title">CPM (Critical Path Method) <span class="grade gb">B등급</span></div>
+      <div class="con-body">
+        • 한국어: <strong>임계 경로 기법</strong><br>
+        • 프로젝트 완성에 필요한 작업을 나열하고 <strong>소요 기간을 예측</strong>하는 기법<br>
+        • <strong>노드(작업)</strong>와 <strong>간선(전후 의존 관계)</strong>으로 구성된 네트워크<br>
+        • <strong>임계 경로 = 최장 경로</strong> (프로젝트 완료에 가장 오래 걸리는 경로)
+      </div>
+    </div>
+
+    <div class="concept green" style="margin-top:14px;">
+      <div class="con-title">CMMI <span class="grade gb">B등급</span></div>
+      <div class="con-body">
+        • <strong>CMMI = Capability Maturity Model Integration</strong><br>
+        • 소프트웨어 개발 조직의 <strong>업무 능력 및 조직의 성숙도를 평가</strong>하는 모델
+      </div>
+    </div>
+
+    <div class="sub-title">CMMI 소프트웨어 프로세스 성숙도 5단계</div>
+    <div class="cmmi">
+      <div class="cmmi-row">
+        <div class="cmmi-num">1</div>
+        <div class="cmmi-txt"><strong>초기 (Initial)</strong> — 작업자 능력에 따라 성공 여부 결정</div>
+      </div>
+      <div class="cmmi-row">
+        <div class="cmmi-num">2</div>
+        <div class="cmmi-txt"><strong>관리 (Managed)</strong> — 특정 프로젝트 내 프로세스 정의 및 수행</div>
+      </div>
+      <div class="cmmi-row">
+        <div class="cmmi-num">3</div>
+        <div class="cmmi-txt"><strong>정의 (Defined)</strong> — 조직의 표준 프로세스를 활용하여 업무 수행</div>
+      </div>
+      <div class="cmmi-row">
+        <div class="cmmi-num">4</div>
+        <div class="cmmi-txt"><strong>정량적 관리 (Quantitatively Managed)</strong> — 프로젝트를 정량적으로 관리 및 통제</div>
+      </div>
+      <div class="cmmi-row">
+        <div class="cmmi-num">5</div>
+        <div class="cmmi-txt"><strong>최적화 (Optimizing)</strong> — 지속적인 프로세스 개선으로 역량 향상</div>
+      </div>
+    </div>
+
+    <div class="concept" style="margin-top:18px;">
+      <div class="con-title">SPICE <span class="grade gc">C등급</span></div>
+      <div class="con-body">
+        • <strong>SPICE = Software Process Improvement and Capability dEtermination</strong><br>
+        • 소프트웨어 <strong>품질 및 생산성 향상</strong>을 위해 프로세스를 <strong>평가 및 개선</strong>하는 국제 표준<br>
+        • 공식 명칭: <strong>ISO/IEC 15504</strong>
+      </div>
+    </div>
+
+    <div class="concept amber" style="margin-top:14px;">
+      <div class="con-title">소프트웨어 개발 프레임워크 <span class="grade gb">B등급</span></div>
+      <div class="con-body">
+        • 개발에 공통적으로 사용되는 구성 요소와 아키텍처를 일반화하여 기능을 제공하는 <strong>반제품 형태의 소프트웨어 시스템</strong><br>
+        • 표준화된 개발 기반으로 <strong>사업자 종속성 해소</strong>
+        <table class="tbl" style="margin-top:10px;">
+          <thead><tr><th>특성</th><th>설명</th></tr></thead>
+          <tbody>
+            <tr><td class="label">모듈화</td><td>캡슐화를 통해 모듈화 강화, 변경 영향 최소화</td></tr>
+            <tr><td class="label">재사용성</td><td>재사용 가능 모듈 제공 → 예산 절감, 생산성 향상</td></tr>
+            <tr><td class="label">확장성</td><td>다형성(Polymorphism)을 통한 인터페이스 확장</td></tr>
+            <tr><td class="label">제어의 역흐름</td><td>객체 제어권을 프레임워크에 위임 → 생산성 향상</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tip">🎯 <strong>기출 포인트:</strong> CMMI 5단계 순서 암기 / 임계 경로 = 최장 경로 / SPICE = ISO/IEC 15504</div>
+  </div>
+
+</div>
+
+<!-- ════ S9: 기출 문제 ════ -->
+<div id="s9" class="section">
+
+  <div class="card">
+    <div class="sec-title"><span class="sec-icon ic-rose">📝</span>핵심 기출 문제 10선</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">문제를 클릭하면 정답과 해설이 펼쳐집니다 👇</p>
+
+    <!-- Q1 -->
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <span class="qnum">Q 01</span>
+        <span class="qtxt">( )은/는 보헴(Boehm)이 제안한 것으로, 나선을 따라 돌듯이 여러 번의 소프트웨어 개발 과정을 거쳐 점진적으로 완벽한 최종 소프트웨어를 개발하는 모형이다. 4가지 주요 활동으로 계획 수립, 위험 분석, 개발 및 검증, 고객 평가를 반복 수행한다. — 빈칸에 알맞은 모형 이름을 쓰시오.</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="ans-badge">✅ 정답</div>
+        <div class="ans-text"><strong>나선형 모형 (Spiral Model)</strong> — 다른 이름: 점진적 모형<br><br>
+        💡 보헴(Boehm) 제안, 4가지 활동(계획 수립 → 위험 분석 → 개발 및 검증 → 고객 평가) 반복 수행이 핵심 키워드입니다.</div>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <span class="qnum">Q 02</span>
+        <span class="qtxt">기능 요구사항과 비기능 요구사항을 구분하여 각각의 개념을 간략히 서술하시오. <span style="color:var(--primary);font-size:11px;">[21.4 기출]</span></span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="ans-badge">✅ 정답</div>
+        <div class="ans-text">
+          • <strong>기능 요구사항:</strong> 시스템이 무엇을 하는지, 어떤 기능을 하는지 등 기능이나 수행과 관련된 요구사항<br><br>
+          • <strong>비기능 요구사항:</strong> 품질이나 제약사항과 관련된 요구사항<br><br>
+          💡 핵심 구분: 기능 = "무엇을 하는가" / 비기능 = "얼마나 잘 하는가 (품질·제약)"
+        </div>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <span class="qnum">Q 03</span>
+        <span class="qtxt">XP의 주요 실천 방법 중, 프로그램 기능의 변경 없이 시스템을 재구성하는 방법을 쓰시오.</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="ans-badge">✅ 정답</div>
+        <div class="ans-text"><strong>리팩토링 (Refactoring)</strong><br><br>
+        💡 "기능 변경 없이"가 핵심 키워드. 목적은 프로그램을 쉽게 이해하고 수정하여 빠르게 개발할 수 있도록 하기 위함입니다.</div>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <span class="qnum">Q 04</span>
+        <span class="qtxt">다음 LOC 기법의 산정 공식에서 괄호를 채우시오. <span style="color:var(--primary);font-size:11px;">[20.5 기출]</span><br>노력(인월) = 개발 기간 × ( ① ) / 개발 비용 = 노력(인월) × ( ② )</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="ans-badge">✅ 정답</div>
+        <div class="ans-text">
+          ① <strong>투입 인원</strong><br>
+          ② <strong>단위 비용 (1인당 월평균 인건비)</strong><br><br>
+          💡 전체 공식 암기: 노력 = 기간 × 인원 / 비용 = 노력 × 단위비용 / 기간 = 노력 / 인원 / 생산성 = LOC / 노력
+        </div>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <span class="qnum">Q 05</span>
+        <span class="qtxt">자료 흐름도(DFD)의 구성 요소 4가지를 모두 쓰시오.</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="ans-badge">✅ 정답</div>
+        <div class="ans-text">
+          <strong>프로세스(Process), 자료 흐름(Data Flow), 자료 저장소(Data Store), 단말(Terminator)</strong><br><br>
+          💡 프로세스의 별명 암기: 처리, 기능, 변환, <strong>버블</strong> — "버블"이 시험에 자주 등장합니다.
+        </div>
+      </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <span class="qnum">Q 06</span>
+        <span class="qtxt">패키지 다이어그램에서 &lt;&lt;import&gt;&gt;와 &lt;&lt;access&gt;&gt;의 차이를 서술하시오. <span style="color:var(--primary);font-size:11px;">[25.11, 23.10 기출]</span></span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="ans-badge">✅ 정답</div>
+        <div class="ans-text">
+          • <strong>&lt;&lt;import&gt;&gt;:</strong> 패키지에 포함된 객체들을 <strong>직접 가져와서</strong> 이용하는 관계<br>
+          • <strong>&lt;&lt;access&gt;&gt;:</strong> <strong>인터페이스를 통해</strong> 패키지 내의 객체에 접근하여 이용하는 관계<br><br>
+          💡 import = 직접 / access = 인터페이스 경유
+        </div>
+      </div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <span class="qnum">Q 07</span>
+        <span class="qtxt">CMMI의 소프트웨어 프로세스 성숙도 5단계를 순서대로 쓰시오.</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="ans-badge">✅ 정답</div>
+        <div class="ans-text">
+          <strong>초기(Initial) → 관리(Managed) → 정의(Defined) → 정량적 관리(Quantitatively Managed) → 최적화(Optimizing)</strong><br><br>
+          💡 암기 팁: <strong>초·관·정·정·최</strong> — 처음에는 개인 능력에 의존하다가 점점 체계화·정량화·최적화됩니다.
+        </div>
+      </div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <span class="qnum">Q 08</span>
+        <span class="qtxt">"하나의 사물이 다른 사물에 포함되어 있는 관계로, 포함하는 쪽과 포함되는 쪽이 서로 독립적이다. 부분 쪽에서 전체 쪽으로 속이 빈 마름모를 연결하여 표현한다." — 이 UML 관계를 쓰시오.</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="ans-badge">✅ 정답</div>
+        <div class="ans-text">
+          <strong>집합 관계 (Aggregation)</strong><br><br>
+          💡 집합 vs 포함 구분:<br>
+          • 집합(Aggregation) = 속이 빈 마름모 ◇, <strong>독립적</strong> (부분이 다른 전체에 속할 수 있음)<br>
+          • 포함(Composition) = 속이 찬 마름모 ◆, <strong>종속적</strong> (전체가 없어지면 부분도 없어짐)
+        </div>
+      </div>
+    </div>
+
+    <!-- Q9 -->
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <span class="qnum">Q 09</span>
+        <span class="qtxt">애자일 개발의 4가지 핵심 가치 중 빈칸을 채우시오.<br>① 프로세스와 도구보다는 ( )에 더 가치를 둔다. ② 방대한 문서보다는 ( )에 더 가치를 둔다. ③ 계약 협상보다는 ( )에 더 가치를 둔다.</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="ans-badge">✅ 정답</div>
+        <div class="ans-text">
+          ① <strong>개인과 상호작용</strong><br>
+          ② <strong>실행되는 SW</strong><br>
+          ③ <strong>고객과 협업</strong><br>
+          (④ 계획을 따르기보다는 <strong>변화에 반응</strong>)<br><br>
+          💡 4가지 모두 암기 필수. "더 가치를 둔다" 패턴으로 출제됩니다.
+        </div>
+      </div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <span class="qnum">Q 10</span>
+        <span class="qtxt">XP의 실천 방법 중 "개발자가 실제 코드를 작성하기 전에 테스트 케이스를 먼저 작성"하는 방법의 이름을 영어 약어와 한국어로 쓰시오.</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="ans-badge">✅ 정답</div>
+        <div class="ans-text">
+          <strong>TDD (Test-Driven Development, 테스트 주도 개발)</strong><br><br>
+          💡 핵심: 코드 작성 <strong>전에</strong> 테스트 케이스 먼저 → 자신이 무엇을 해야 할지 정확히 파악하기 위함
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════ S10: 암기 체크리스트 ════ -->
+<div id="s10" class="section">
+
+  <div class="card">
+    <div class="sec-title"><span class="sec-icon ic-green">✅</span>최종 암기 체크리스트</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">항목을 클릭하면 체크/해제됩니다. 시험 직전에 확인하세요!</p>
+
+    <ul class="chklist" id="checklist">
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>폭포수 모형 — "이전 단계로 돌아갈 수 없다", "고전적 생명 주기 모형"</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>나선형 모형 — "보헴 제안", 4가지 활동 순서 (계획→위험→개발→평가)</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>애자일 4가지 핵심 가치 (개인과 상호작용 / 실행 SW / 고객과 협업 / 변화에 반응)</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>XP 핵심 가치 5가지 (의사소통 / 단순성 / 용기 / 존중 / 피드백)</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>XP 실천 방법 7가지 영어·한국어 매칭 (TDD, Refactoring 등)</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>리팩토링 = "기능 변경 없이" 시스템 재구성</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>TDD = 실제 코드 작성 "전에" 테스트 케이스 먼저 작성</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>기능 요구사항 = "무엇을 하는지" (기능·수행)</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>비기능 요구사항 = "품질이나 제약사항" + 항목 나열</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>DFD 4가지 구성 요소 (프로세스/자료흐름/자료저장소/단말) + 기호</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>"버블" = 프로세스 / "단말" = 외부 개체</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>HIPO = Hierarchy Input Process Output, 하향식 문서화 도구</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>UML 관계 5가지 + 연결선 기호 구분 (실선/빈마름모/찬마름모/빈화살표/점선)</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>집합 = 독립적 (◇) / 포함 = 종속적 (◆)</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>구조적 다이어그램 vs 행위적 다이어그램 분류</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>패키지 import (직접) vs access (인터페이스 경유)</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>럼바우: 객체 모델링 → 객체 다이어그램 / 동적 모델링 → 상태 다이어그램</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>LOC 기법 4가지 공식 (노력/비용/기간/생산성)</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>COCOMO = 보헴 제안, LOC 기반, 3가지 유형 규모 기준</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>CMMI 5단계 순서 (초관정정최)</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>SPICE = ISO/IEC 15504</span></li>
+      <li onclick="toggleCheck(this)"><div class="chk-box"></div><span>CPM = 임계 경로 기법, 임계 경로 = 최장 경로</span></li>
+    </ul>
+
+    <div id="check-progress" style="margin-top:18px;padding:16px;background:var(--primary-soft);border-radius:12px;text-align:center;">
+      <div style="font-size:28px;font-weight:900;color:var(--primary);" id="check-score">0 / 22</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px;" id="check-msg">아직 체크하지 않았습니다. 시작해보세요! 💪</div>
+      <div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:10px;">
+        <div id="check-bar" style="height:100%;background:linear-gradient(90deg,var(--primary),var(--primary-light));border-radius:4px;transition:width .4s ease;width:0%;"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</main>
+
+<script>
+  /* ── 탭 전환 ── */
+  function show(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.toc-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  /* ── 아코디언 ── */
+  function toggleAcc(hdr) {
+    const body = hdr.nextElementSibling;
+    const isOpen = body.classList.contains('show');
+    // 다른 것 닫기
+    document.querySelectorAll('.acc-body.show').forEach(b => {
+      b.classList.remove('show');
+      b.previousElementSibling.classList.remove('open');
+    });
+    if (!isOpen) {
+      body.classList.add('show');
+      hdr.classList.add('open');
+    }
+  }
+
+  /* ── 체크리스트 ── */
+  const TOTAL_CHK = 22;
+  function toggleCheck(li) {
+    li.classList.toggle('done');
+    updateCheckProgress();
+  }
+  function updateCheckProgress() {
+    const done = document.querySelectorAll('#checklist li.done').length;
+    const pct  = Math.round((done / TOTAL_CHK) * 100);
+    document.getElementById('check-score').textContent = done + ' / ' + TOTAL_CHK;
+    document.getElementById('check-bar').style.width = pct + '%';
+    const msg =
+      pct === 100 ? '🏆 완벽! 시험장 가도 됩니다!' :
+      pct >= 75   ? '💪 거의 다 왔습니다!' :
+      pct >= 50   ? '📖 절반 넘었어요! 계속 고고!' :
+      pct > 0     ? '✍️ 잘 하고 있어요, 계속 체크해봐요!' :
+                    '아직 체크하지 않았습니다. 시작해보세요! 💪';
+    document.getElementById('check-msg').textContent = msg;
+  }
+</script>
+</body>
+</html>

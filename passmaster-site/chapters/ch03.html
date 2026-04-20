@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3장 통합 구현 | 정보처리기사 실기 핵심정리</title>
+<style>
+  :root {
+    --primary: #0f9d58;
+    --primary-dark: #0a6e3f;
+    --accent: #1a73e8;
+    --warn: #ea4335;
+    --yellow: #fbbc04;
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --border: #e0e0e0;
+    --text: #202124;
+    --text-light: #5f6368;
+    --grade-a: #ea4335;
+    --grade-b: #ff6d00;
+    --grade-c: #fbbc04;
+    --radius: 10px;
+    --shadow: 0 2px 10px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.7; }
+
+  header { background: linear-gradient(135deg, #0f9d58 0%, #0a6e3f 100%); color: white; padding: 28px 24px 20px; text-align: center; }
+  header h1 { font-size: 1.7rem; font-weight: 700; margin-bottom: 6px; }
+  header p { font-size: 0.9rem; opacity: 0.85; }
+
+  nav { background: white; border-bottom: 2px solid var(--border); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.08); overflow-x: auto; }
+  .nav-inner { display: flex; padding: 0 8px; min-width: max-content; }
+  .tab-btn { padding: 14px 18px; border: none; background: none; cursor: pointer; font-size: 0.82rem; font-weight: 600; color: var(--text-light); border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .tab-btn:hover { color: var(--primary); background: #e8f5e9; }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+  .tab-content { display: none; max-width: 1000px; margin: 0 auto; padding: 24px 16px 60px; }
+  .tab-content.active { display: block; }
+
+  .badge { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; margin-left: 6px; vertical-align: middle; }
+  .badge-a { background: #fce8e6; color: var(--grade-a); border: 1px solid var(--grade-a); }
+  .badge-b { background: #fff3e0; color: var(--grade-b); border: 1px solid var(--grade-b); }
+  .badge-c { background: #fffde7; color: #f9a825; border: 1px solid #f9a825; }
+  .badge-ext { background: #ede7f6; color: #5e35b1; border: 1px solid #9575cd; }
+
+  .section { margin-bottom: 28px; }
+  .section-title { font-size: 1.15rem; font-weight: 700; color: var(--primary-dark); padding: 10px 0 8px; border-bottom: 2px solid var(--primary); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .concept-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .concept-box h3 { font-size: 0.95rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px; }
+  .concept-box p, .concept-box li { font-size: 0.88rem; color: var(--text); line-height: 1.8; }
+  .concept-box ul, .concept-box ol { padding-left: 20px; }
+
+  .tbl-wrap { overflow-x: auto; margin: 10px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.83rem; }
+  th { background: #e8f5e9; color: var(--primary-dark); padding: 9px 12px; text-align: left; border: 1px solid #b2dfdb; font-weight: 600; }
+  td { padding: 8px 12px; border: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: #f9fffe; }
+
+  .key { color: var(--grade-a); font-weight: 700; }
+  .key-b { color: var(--grade-b); font-weight: 700; }
+
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 12px 0; }
+  .flow-step { background: var(--primary); color: white; padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+  .flow-arrow { color: var(--text-light); font-size: 1.1rem; }
+
+  .formula { background: #1e1e2e; color: #cdd6f4; font-family: 'Courier New', monospace; font-size: 0.83rem; padding: 14px 18px; border-radius: 8px; margin: 8px 0; overflow-x: auto; line-height: 1.7; }
+  .formula .kw { color: #89b4fa; }
+  .formula .val { color: #a6e3a1; }
+  .formula .cmt { color: #6c7086; font-style: italic; }
+  .formula .tag { color: #f38ba8; }
+  .formula .attr { color: #fab387; }
+
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+  .card { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+  .card h4 { font-size: 0.85rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 6px; }
+  .card p { font-size: 0.8rem; color: var(--text-light); line-height: 1.6; }
+
+  .highlight-box { background: linear-gradient(135deg, #e8f5e9, #f1f8e9); border-left: 4px solid var(--primary); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 10px 0; font-size: 0.86rem; }
+  .warn-box { background: #fff8e1; border-left: 4px solid var(--yellow); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 10px 0; font-size: 0.86rem; }
+  .info-box { background: #e3f2fd; border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 10px 0; font-size: 0.86rem; }
+  .ext-box { background: #ede7f6; border-left: 4px solid #7c4dff; padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 10px 0; font-size: 0.86rem; }
+
+  .acc-item { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
+  .acc-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; cursor: pointer; background: white; transition: background 0.2s; }
+  .acc-header:hover { background: #f0faf5; }
+  .acc-header .q-num { background: var(--primary); color: white; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; margin-right: 12px; }
+  .acc-header .q-text { flex: 1; font-size: 0.9rem; font-weight: 600; color: var(--text); }
+  .acc-header .arr { font-size: 0.8rem; color: var(--text-light); transition: transform 0.3s; flex-shrink: 0; }
+  .acc-header.open .arr { transform: rotate(180deg); }
+  .acc-body { display: none; padding: 16px 18px; background: #fafffe; border-top: 1px solid var(--border); font-size: 0.87rem; line-height: 1.8; }
+  .acc-body.show { display: block; }
+  .acc-answer { background: #e8f5e9; border-left: 3px solid var(--primary); padding: 8px 14px; border-radius: 0 6px 6px 0; margin: 8px 0; font-weight: 600; color: #1b5e20; }
+  .acc-explain { color: var(--text-light); font-size: 0.84rem; margin-top: 8px; }
+
+  .check-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-bar { background: var(--border); border-radius: 20px; height: 10px; flex: 1; margin: 0 14px; overflow: hidden; }
+  .progress-fill { background: linear-gradient(90deg, var(--primary), var(--accent)); height: 100%; border-radius: 20px; transition: width 0.4s ease; }
+  .progress-text { font-size: 0.85rem; font-weight: 600; color: var(--primary); min-width: 48px; text-align: right; }
+  .check-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 14px; background: white; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; }
+  .check-item:hover { border-color: var(--primary); }
+  .check-item.done { background: #f0faf3; border-color: var(--primary); }
+  .check-item.done .check-text { text-decoration: line-through; color: var(--text-light); }
+  .check-box { width: 22px; height: 22px; border: 2px solid var(--border); border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; transition: all 0.2s; font-size: 13px; }
+  .check-item.done .check-box { background: var(--primary); border-color: var(--primary); color: white; }
+  .check-text { font-size: 0.87rem; line-height: 1.6; }
+
+  /* 비교 카드 */
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0; }
+  .compare-card { border-radius: var(--radius); padding: 16px; }
+  .compare-card.left { background: #e3f2fd; border: 2px solid #1976d2; }
+  .compare-card.right { background: #e8f5e9; border: 2px solid #388e3c; }
+  .compare-card h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 8px; }
+  .compare-card p, .compare-card li { font-size: 0.82rem; line-height: 1.7; }
+  .compare-card ul { padding-left: 16px; }
+
+  /* 웹서비스 흐름도 */
+  .ws-flow { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 20px; background: #f8f9fa; border-radius: var(--radius); margin: 12px 0; border: 1px solid var(--border); }
+  .ws-box { background: white; border: 2px solid var(--primary); border-radius: 8px; padding: 10px 16px; text-align: center; font-size: 0.82rem; font-weight: 600; min-width: 100px; }
+  .ws-box.center { background: var(--primary); color: white; }
+  .ws-arrow { font-size: 1.2rem; color: var(--primary); }
+
+  @media (max-width: 600px) {
+    header h1 { font-size: 1.3rem; }
+    .tab-btn { padding: 12px 12px; font-size: 0.75rem; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .card-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔗 3장 통합 구현</h1>
+  <p>정보처리기사 실기 핵심정리 | 웹 서비스 · XML · SOAP · WSDL · REST</p>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <button class="tab-btn active" onclick="show('t1',this)">📡 연계 시스템</button>
+    <button class="tab-btn" onclick="show('t2',this)">📄 XML</button>
+    <button class="tab-btn" onclick="show('t3',this)">🧼 SOAP & WSDL</button>
+    <button class="tab-btn" onclick="show('t4',this)">🌐 REST & 웹서비스</button>
+    <button class="tab-btn" onclick="show('t5',this)">🔌 연계 방식 비교</button>
+    <button class="tab-btn" onclick="show('t6',this)">📝 기출 문제</button>
+    <button class="tab-btn" onclick="show('t7',this)">✅ 암기 체크</button>
+  </div>
+</nav>
+
+<!-- ===== TAB 1: 연계 시스템 ===== -->
+<div class="tab-content active" id="t1">
+
+  <div class="section">
+    <div class="section-title">📡 연계 서버 / 송·수신 시스템 <span class="badge badge-c">C등급</span></div>
+    <div class="concept-box">
+      <h3>📌 핵심 개념 정리</h3>
+      <div class="tbl-wrap" style="margin-top:10px">
+        <table>
+          <tr><th style="width:30%">구성 요소</th><th>설명</th></tr>
+          <tr>
+            <td><span class="key">연계 서버</span></td>
+            <td>데이터를 전송 형식에 맞게 <strong>변환</strong>하고 <strong>송·수신</strong>을 수행하는 등 송·수신과 관련된 모든 처리를 수행</td>
+          </tr>
+          <tr>
+            <td><span class="key">송신 시스템</span></td>
+            <td>인터페이스 테이블 또는 파일의 데이터를 <strong>전송 형식에 맞도록 변환 및 송신</strong>하는 시스템</td>
+          </tr>
+          <tr>
+            <td><span class="key">수신 시스템</span></td>
+            <td>수신 데이터를 <strong>인터페이스 테이블이나 파일로 생성</strong>하는 시스템</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="section-title" style="font-size:1rem;margin-top:16px">🔄 연계 처리 흐름</div>
+    <div class="ws-flow">
+      <div class="ws-box">송신 시스템<br><small>데이터 변환</small></div>
+      <div class="ws-arrow">→</div>
+      <div class="ws-box center">연계 서버<br><small>형식 변환·전송</small></div>
+      <div class="ws-arrow">→</div>
+      <div class="ws-box">수신 시스템<br><small>테이블/파일 생성</small></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title" style="font-size:1rem">🌐 웹 서비스(Web Service) 개요 <span class="badge badge-ext">외부지식</span></div>
+    <div class="ext-box">⚠️ 아래 내용은 핵심요약 파일에 포함되지 않은 외부 지식 기반 보충 내용입니다.</div>
+    <div class="concept-box">
+      <p>웹 서비스(Web Service)는 네트워크 상에서 서로 다른 종류의 컴퓨터들 간에 상호작용하기 위한 소프트웨어 시스템이다.</p>
+      <br>
+      <p><strong>웹 서비스의 3대 구성 기술:</strong></p>
+      <ul style="margin-top:8px">
+        <li><span class="key">XML</span> – 데이터 표현 언어</li>
+        <li><span class="key">SOAP</span> – 메시지 전송 프로토콜</li>
+        <li><span class="key">WSDL</span> – 서비스 인터페이스 기술 언어</li>
+        <li><span class="key">UDDI</span> – 서비스 등록/검색 디렉터리 (+ 1개)</li>
+      </ul>
+    </div>
+    <div class="ws-flow" style="flex-direction:column;align-items:center;gap:6px">
+      <div style="font-weight:700;color:var(--primary-dark);margin-bottom:4px">웹 서비스 동작 흐름</div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center">
+        <div class="ws-box">서비스 요청자<br><small>(Client)</small></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+          <div style="font-size:0.75rem;color:var(--text-light)">① UDDI 검색</div>
+          <div class="ws-arrow">↔</div>
+          <div style="font-size:0.75rem;color:var(--text-light)">② WSDL 반환</div>
+        </div>
+        <div class="ws-box center">UDDI<br><small>(서비스 등록소)</small></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+          <div style="font-size:0.75rem;color:var(--text-light)">③ 서비스 등록</div>
+          <div class="ws-arrow">↔</div>
+        </div>
+        <div class="ws-box">서비스 제공자<br><small>(Server)</small></div>
+      </div>
+      <div style="font-size:0.78rem;color:var(--text-light);margin-top:4px">④ SOAP 메시지로 실제 서비스 호출 (Client ↔ Server)</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== TAB 2: XML ===== -->
+<div class="tab-content" id="t2">
+
+  <div class="section">
+    <div class="section-title">📄 XML (eXtensible Markup Language) <span class="badge badge-a">A등급</span></div>
+    <div class="concept-box">
+      <ul>
+        <li>특수한 목적을 갖는 <span class="key">마크업 언어를 만드는 데 사용되는 다목적 마크업 언어</span></li>
+        <li>웹브라우저 간 HTML 문법 호환 문제와 SGML의 복잡함을 해결하기 위해 개발</li>
+        <li><span class="key">사용자가 직접 태그(Tag)를 정의</span>할 수 있으며, 다른 사용자가 정의한 태그도 사용 가능</li>
+        <li><span class="key">트리 구조</span>로 구성 → 상위 태그는 여러 개의 하위 태그를 가질 수 있음</li>
+      </ul>
+    </div>
+
+    <div class="compare-grid">
+      <div class="compare-card left">
+        <h4>📄 XML의 특징</h4>
+        <ul>
+          <li>태그를 사용자 정의 가능</li>
+          <li>데이터와 구조를 함께 표현</li>
+          <li>플랫폼 독립적</li>
+          <li>WSDL·SOAP의 기반 언어</li>
+          <li>트리 계층 구조</li>
+        </ul>
+      </div>
+      <div class="compare-card right">
+        <h4>🆚 HTML과의 차이</h4>
+        <ul>
+          <li>태그: XML은 사용자 정의 / HTML은 고정</li>
+          <li>목적: XML은 데이터 저장·전송 / HTML은 화면 표시</li>
+          <li>확장성: XML은 무한 확장 / HTML은 제한적</li>
+          <li>문법: XML은 엄격 / HTML은 유연</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-title" style="font-size:1rem;margin-top:16px">📝 XML 기본 문법 예시</div>
+    <div class="formula"><span class="cmt">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+<span class="tag">&lt;학생목록&gt;</span>
+  <span class="tag">&lt;학생&gt;</span>
+    <span class="tag">&lt;이름&gt;</span><span class="val">김남희</span><span class="tag">&lt;/이름&gt;</span>
+    <span class="tag">&lt;학과&gt;</span><span class="val">정보컴퓨터공학부</span><span class="tag">&lt;/학과&gt;</span>
+    <span class="tag">&lt;학번&gt;</span><span class="val">20230001</span><span class="tag">&lt;/학번&gt;</span>
+  <span class="tag">&lt;/학생&gt;</span>
+<span class="tag">&lt;/학생목록&gt;</span></div>
+
+    <div class="section-title" style="font-size:1rem;margin-top:16px">🆚 XML vs JSON 비교 <span class="badge badge-ext">외부지식</span></div>
+    <div class="ext-box">⚠️ 아래 내용은 외부 지식 기반 보충입니다.</div>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>항목</th><th>XML</th><th>JSON</th></tr>
+        <tr><td>문법</td><td>태그 기반(&lt;태그&gt;)</td><td>키-값 쌍 ({key: value})</td></tr>
+        <tr><td>가독성</td><td>상대적으로 낮음</td><td>높음, 간결</td></tr>
+        <tr><td>데이터 크기</td><td>크다 (태그 중복)</td><td>작다</td></tr>
+        <tr><td>주요 용도</td><td>SOAP, WSDL, 설정 파일</td><td>REST API, 모바일 앱</td></tr>
+        <tr><td>파싱 속도</td><td>느림</td><td>빠름</td></tr>
+        <tr><td>배열 지원</td><td>별도 구조 필요</td><td>[ ] 로 기본 지원</td></tr>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== TAB 3: SOAP & WSDL ===== -->
+<div class="tab-content" id="t3">
+
+  <div class="section">
+    <div class="section-title">🧼 SOAP (Simple Object Access Protocol) <span class="badge badge-a">A등급</span></div>
+    <div class="concept-box">
+      <ul>
+        <li>컴퓨터 네트워크 상에서 <span class="key">HTTP/HTTPS, SMTP 등을 이용하여 XML을 교환</span>하기 위한 통신 규약</li>
+        <li>웹 서비스에서 사용되는 <span class="key">메시지의 형식과 처리 방법</span>을 지정</li>
+        <li>기본적으로 <span class="key">HTTP 기반</span>에서 동작 → 프록시와 방화벽의 영향 없이 통신 가능</li>
+        <li>최근에는 무거운 구조의 SOAP 대신 <span class="key">RESTful 프로토콜</span>을 이용하기도 함</li>
+      </ul>
+    </div>
+
+    <div class="section-title" style="font-size:1rem;margin-top:16px">📦 SOAP 메시지 구조 <span class="badge badge-ext">외부지식</span></div>
+    <div class="ext-box">⚠️ 아래 내용은 외부 지식 기반 보충입니다.</div>
+    <div class="formula"><span class="tag">&lt;soap:Envelope&gt;</span>  <span class="cmt">&lt;!-- 봉투(Envelope): 전체 메시지 감싸는 루트 요소 --&gt;</span>
+  <span class="tag">&lt;soap:Header&gt;</span>  <span class="cmt">&lt;!-- 헤더: 인증·라우팅 등 선택적 정보 --&gt;</span>
+    <span class="val">인증 정보, 트랜잭션 ID 등</span>
+  <span class="tag">&lt;/soap:Header&gt;</span>
+  <span class="tag">&lt;soap:Body&gt;</span>    <span class="cmt">&lt;!-- 바디: 실제 메시지 내용 (필수) --&gt;</span>
+    <span class="val">서비스 요청/응답 데이터</span>
+  <span class="tag">&lt;/soap:Body&gt;</span>
+<span class="tag">&lt;/soap:Envelope&gt;</span></div>
+
+    <div class="highlight-box">
+      💡 <strong>SOAP 메시지 구조 암기:</strong> <span class="key">봉투(Envelope) → 헤더(Header) → 바디(Body)</span><br>
+      봉투 속에 편지(헤더+바디)가 들어있는 구조!
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📋 WSDL (Web Services Description Language) <span class="badge badge-a">A등급</span></div>
+    <div class="concept-box">
+      <ul>
+        <li>웹 서비스와 관련된 <span class="key">서식이나 프로토콜 등을 표준적인 방법으로 기술하고 게시</span>하기 위한 언어</li>
+        <li><span class="key">XML로 작성</span>되며, <span class="key">UDDI의 기초</span>가 됨</li>
+        <li><span class="key">SOAP, XML 스키마와 결합</span>하여 인터넷에서 웹 서비스를 제공하기 위해 사용</li>
+        <li>클라이언트는 WSDL 파일을 읽어 <span class="key">서버에서 어떠한 조작이 가능한지를 파악</span> 가능</li>
+      </ul>
+    </div>
+    <div class="highlight-box">
+      💡 <strong>WSDL = 웹 서비스의 설명서</strong><br>
+      레스토랑 메뉴판처럼 서버에서 제공하는 서비스 목록·방법을 클라이언트에게 알려주는 역할!
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📁 UDDI (Universal Description Discovery Integration) <span class="badge badge-ext">외부지식</span></div>
+    <div class="ext-box">⚠️ 아래 내용은 외부 지식 기반 보충입니다.</div>
+    <div class="concept-box">
+      <ul>
+        <li>웹 서비스를 <span class="key">등록하고 검색</span>하기 위한 저장소 (디렉터리 서비스)</li>
+        <li>서비스 제공자는 WSDL로 서비스를 기술하여 UDDI에 등록</li>
+        <li>서비스 요청자는 UDDI에서 원하는 서비스를 검색하여 WSDL을 받음</li>
+        <li>WSDL의 기초가 되는 서비스 카탈로그</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📊 XML · SOAP · WSDL · UDDI 관계 정리</div>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>기술</th><th>역할</th><th>비유</th></tr>
+        <tr>
+          <td><span class="key">XML</span></td>
+          <td>데이터 표현·교환 형식</td>
+          <td>📄 편지지 (내용의 형식)</td>
+        </tr>
+        <tr>
+          <td><span class="key">SOAP</span></td>
+          <td>메시지 전달 프로토콜</td>
+          <td>✉️ 우편 서비스 (배달 방법)</td>
+        </tr>
+        <tr>
+          <td><span class="key">WSDL</span></td>
+          <td>웹 서비스 기술·게시 언어</td>
+          <td>📋 메뉴판 (제공 서비스 설명)</td>
+        </tr>
+        <tr>
+          <td><span class="key">UDDI</span></td>
+          <td>서비스 등록·검색 디렉터리</td>
+          <td>📖 전화번호부 (서비스 목록)</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== TAB 4: REST & 웹서비스 ===== -->
+<div class="tab-content" id="t4">
+
+  <div class="section">
+    <div class="section-title">🌐 REST / RESTful API <span class="badge badge-ext">외부지식</span></div>
+    <div class="ext-box">⚠️ 아래 내용은 외부 지식 기반 보충입니다. (SOAP의 대안으로 시험에 언급됨)</div>
+
+    <div class="concept-box">
+      <h3>REST (Representational State Transfer)</h3>
+      <ul>
+        <li>자원(Resource)을 URI로 표현하고 HTTP 메서드로 자원에 대한 행위를 정의하는 <span class="key">아키텍처 스타일</span></li>
+        <li>SOAP보다 <span class="key">가볍고 단순</span>하여 최근 웹 API에서 주로 사용</li>
+        <li>JSON, XML, HTML 등 다양한 포맷 사용 가능</li>
+        <li>무상태(Stateless): 서버는 클라이언트 상태를 저장하지 않음</li>
+      </ul>
+    </div>
+
+    <div class="section-title" style="font-size:1rem;margin-top:16px">📋 HTTP 메서드 (CRUD 매핑)</div>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>HTTP 메서드</th><th>CRUD 연산</th><th>의미</th><th>예시</th></tr>
+        <tr>
+          <td><strong style="color:#1976d2">GET</strong></td>
+          <td>Read (조회)</td>
+          <td>리소스 조회</td>
+          <td>GET /users/1</td>
+        </tr>
+        <tr>
+          <td><strong style="color:#388e3c">POST</strong></td>
+          <td>Create (생성)</td>
+          <td>리소스 생성</td>
+          <td>POST /users</td>
+        </tr>
+        <tr>
+          <td><strong style="color:#f57c00">PUT</strong></td>
+          <td>Update (전체 수정)</td>
+          <td>리소스 전체 수정</td>
+          <td>PUT /users/1</td>
+        </tr>
+        <tr>
+          <td><strong style="color:#9c27b0">PATCH</strong></td>
+          <td>Update (부분 수정)</td>
+          <td>리소스 일부 수정</td>
+          <td>PATCH /users/1</td>
+        </tr>
+        <tr>
+          <td><strong style="color:#ea4335">DELETE</strong></td>
+          <td>Delete (삭제)</td>
+          <td>리소스 삭제</td>
+          <td>DELETE /users/1</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🆚 SOAP vs REST 비교</div>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>항목</th><th>SOAP</th><th>REST</th></tr>
+        <tr><td>프로토콜</td><td>프로토콜 (엄격한 규격)</td><td>아키텍처 스타일 (유연)</td></tr>
+        <tr><td>데이터 형식</td><td>XML만 사용</td><td>JSON, XML, HTML 등 다양</td></tr>
+        <tr><td>메시지 구조</td><td>Envelope > Header > Body</td><td>HTTP 요청/응답 자체</td></tr>
+        <tr><td>보안</td><td>WS-Security 표준 지원 (엔터프라이즈)</td><td>HTTPS, OAuth 등 사용</td></tr>
+        <tr><td>속도/무게</td><td>상대적으로 느리고 무거움</td><td>빠르고 가벼움</td></tr>
+        <tr><td>주요 사용처</td><td>금융, 기업 시스템 (레거시)</td><td>모바일 앱, 오픈 API</td></tr>
+        <tr><td>표준 정의</td><td>WSDL로 명확하게 정의</td><td>OpenAPI(Swagger) 사용</td></tr>
+      </table>
+    </div>
+    <div class="highlight-box">
+      💡 시험 포인트: "<span class="key">최근에는 무거운 구조의 SOAP 대신 RESTful 프로토콜을 이용하기도 한다</span>" (핵심 요약 파일 직접 인용)
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📊 HTTP 상태코드 <span class="badge badge-ext">외부지식</span></div>
+    <div class="ext-box">⚠️ 아래 내용은 외부 지식 기반 보충입니다.</div>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>코드</th><th>분류</th><th>의미</th></tr>
+        <tr><td>200</td><td>성공 (2xx)</td><td>OK - 요청 성공</td></tr>
+        <tr><td>201</td><td>성공 (2xx)</td><td>Created - 리소스 생성 성공</td></tr>
+        <tr><td>301</td><td>리다이렉션 (3xx)</td><td>Moved Permanently - 영구 이동</td></tr>
+        <tr><td>400</td><td>클라이언트 오류 (4xx)</td><td>Bad Request - 잘못된 요청</td></tr>
+        <tr><td>401</td><td>클라이언트 오류 (4xx)</td><td>Unauthorized - 인증 필요</td></tr>
+        <tr><td>403</td><td>클라이언트 오류 (4xx)</td><td>Forbidden - 접근 금지</td></tr>
+        <tr><td>404</td><td>클라이언트 오류 (4xx)</td><td>Not Found - 리소스 없음</td></tr>
+        <tr><td>500</td><td>서버 오류 (5xx)</td><td>Internal Server Error - 서버 내부 오류</td></tr>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== TAB 5: 연계 방식 비교 ===== -->
+<div class="tab-content" id="t5">
+
+  <div class="section">
+    <div class="section-title">🔌 직접 연계 vs 간접 연계 <span class="badge badge-ext">외부지식</span></div>
+    <div class="ext-box">⚠️ 아래 내용은 외부 지식 기반 보충입니다.</div>
+
+    <div class="compare-grid">
+      <div class="compare-card left">
+        <h4>🔗 직접 연계</h4>
+        <ul>
+          <li>중간 미들웨어 없이 시스템 직접 연결</li>
+          <li>구현이 단순하고 데이터 전달 속도 빠름</li>
+          <li>시스템 간 결합도 높음</li>
+          <li>변경 시 영향 범위 크고 유지보수 어려움</li>
+          <li><strong>예:</strong> DB Link, API 직접 호출</li>
+        </ul>
+      </div>
+      <div class="compare-card right">
+        <h4>🔄 간접 연계</h4>
+        <ul>
+          <li>미들웨어(EAI, ESB)를 통한 연결</li>
+          <li>시스템 간 결합도 낮음 (느슨한 결합)</li>
+          <li>장애 파급 효과 최소화</li>
+          <li>표준화·재사용 가능</li>
+          <li><strong>예:</strong> ESB, MQ(Message Queue), SOAP</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🏗️ 주요 연계 미들웨어 <span class="badge badge-ext">외부지식</span></div>
+    <div class="ext-box">⚠️ 아래 내용은 외부 지식 기반 보충입니다.</div>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>미들웨어</th><th>설명</th><th>특징</th></tr>
+        <tr>
+          <td><span class="key">EAI</span><br>(Enterprise Application Integration)</td>
+          <td>기업 내 서로 다른 애플리케이션들을 통합하는 솔루션</td>
+          <td>포인트-투-포인트, 허브앤스포크, 버스 방식</td>
+        </tr>
+        <tr>
+          <td><span class="key">ESB</span><br>(Enterprise Service Bus)</td>
+          <td>서비스 지향 아키텍처(SOA) 기반의 미들웨어 버스</td>
+          <td>표준 기반, 느슨한 결합, 재사용 가능</td>
+        </tr>
+        <tr>
+          <td><span class="key">MQ</span><br>(Message Queue)</td>
+          <td>메시지를 큐에 보관하고 순차적으로 처리</td>
+          <td>비동기 처리, 시스템 간 독립성 보장</td>
+        </tr>
+        <tr>
+          <td><span class="key">API Gateway</span></td>
+          <td>여러 마이크로서비스의 진입점 역할</td>
+          <td>인증, 로드밸런싱, 라우팅, 로깅 처리</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📡 인터페이스 데이터 표준 형식</div>
+    <div class="card-grid">
+      <div class="card">
+        <h4>📄 XML</h4>
+        <p>태그 기반 구조화 데이터. SOAP의 기반 언어. 엄격한 문법. 대용량 시스템에 적합</p>
+      </div>
+      <div class="card">
+        <h4>📦 JSON</h4>
+        <p>경량 데이터 교환 형식. REST API에서 주로 사용. 가볍고 빠른 파싱</p>
+      </div>
+      <div class="card">
+        <h4>📊 CSV</h4>
+        <p>쉼표(,)로 구분된 텍스트 형식. 대용량 데이터 배치 처리에 적합</p>
+      </div>
+      <div class="card">
+        <h4>💾 고정길이</h4>
+        <p>필드 길이를 고정하여 데이터 저장. 금융 레거시 시스템에서 사용</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📋 3장 핵심 키워드 총정리</div>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>키워드</th><th>한줄 요약</th><th>등급</th></tr>
+        <tr><td><strong>연계 서버</strong></td><td>데이터 변환·송수신 총괄 처리</td><td><span class="badge badge-c">C</span></td></tr>
+        <tr><td><strong>XML</strong></td><td>사용자 정의 태그, 트리 구조, 다목적 마크업 언어</td><td><span class="badge badge-a">A</span></td></tr>
+        <tr><td><strong>SOAP</strong></td><td>HTTP 기반 XML 교환 통신 규약, 방화벽 통과 가능</td><td><span class="badge badge-a">A</span></td></tr>
+        <tr><td><strong>WSDL</strong></td><td>웹 서비스 서식·프로토콜 기술 언어, XML로 작성, UDDI 기초</td><td><span class="badge badge-a">A</span></td></tr>
+        <tr><td><strong>UDDI</strong></td><td>웹 서비스 등록·검색 디렉터리, WSDL의 기초</td><td><span class="badge badge-ext">외부</span></td></tr>
+        <tr><td><strong>REST</strong></td><td>URI+HTTP 메서드 기반 아키텍처, SOAP 대안</td><td><span class="badge badge-ext">외부</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== TAB 6: 기출 문제 ===== -->
+<div class="tab-content" id="t6">
+
+  <div class="section">
+    <div class="section-title">📝 3장 핵심 기출 10선</div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <div class="q-num">1</div>
+        <div class="q-text">XML(eXtensible Markup Language)의 특징을 3가지 이상 서술하시오. <span class="badge badge-a">A</span></div>
+        <span class="arr">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-answer">
+          ① 특수한 목적을 갖는 마크업 언어를 만드는 데 사용되는 다목적 마크업 언어<br>
+          ② 사용자가 직접 문서의 태그(Tag)를 정의할 수 있으며, 다른 사용자가 정의한 태그도 사용 가능<br>
+          ③ 트리 구조로 구성되어 있어 상위 태그는 여러 개의 하위 태그를 가질 수 있음<br>
+          ④ 웹브라우저 간 HTML 문법 호환 문제와 SGML의 복잡함을 해결하기 위해 개발
+        </div>
+        <div class="acc-explain">📌 XML = 확장 가능한 마크업 언어. 태그 사용자 정의 + 트리 구조가 핵심 포인트!</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <div class="q-num">2</div>
+        <div class="q-text">SOAP에 대해 설명하시오. <span class="badge badge-a">A</span></div>
+        <span class="arr">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-answer">
+          SOAP(Simple Object Access Protocol)는 컴퓨터 네트워크 상에서 HTTP/HTTPS, SMTP 등을 이용하여 XML을 교환하기 위한 통신 규약이다.<br>
+          웹 서비스에서 사용되는 메시지의 형식과 처리 방법을 지정하며, 기본적으로 HTTP 기반에서 동작하기 때문에 프록시와 방화벽의 영향 없이 통신할 수 있다.<br>
+          최근에는 무거운 구조의 SOAP 대신 RESTful 프로토콜을 이용하기도 한다.
+        </div>
+        <div class="acc-explain">📌 SOAP = XML 교환 통신 규약. HTTP 기반 → 방화벽 통과 가능. 최근엔 REST 대안 사용!</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <div class="q-num">3</div>
+        <div class="q-text">WSDL에 대해 설명하시오. <span class="badge badge-a">A</span></div>
+        <span class="arr">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-answer">
+          WSDL(Web Services Description Language)은 웹 서비스와 관련된 서식이나 프로토콜 등을 표준적인 방법으로 기술하고 게시하기 위한 언어이다.<br>
+          XML로 작성되며, UDDI의 기초가 된다.<br>
+          SOAP, XML 스키마와 결합하여 인터넷에서 웹 서비스를 제공하기 위해 사용된다.<br>
+          클라이언트는 WSDL 파일을 읽어 서버에서 어떠한 조작이 가능한지를 파악할 수 있다.
+        </div>
+        <div class="acc-explain">📌 WSDL = 웹 서비스 설명서. XML 작성 + UDDI 기초 + 클라이언트 서비스 파악 수단!</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <div class="q-num">4</div>
+        <div class="q-text">연계 서버, 송신 시스템, 수신 시스템의 역할을 각각 설명하시오. <span class="badge badge-c">C</span></div>
+        <span class="arr">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-answer">
+          ① 연계 서버: 데이터를 전송 형식에 맞게 변환하고 송·수신을 수행하는 등 송·수신과 관련된 모든 처리 수행<br>
+          ② 송신 시스템: 인터페이스 테이블 또는 파일의 데이터를 전송 형식에 맞도록 변환 및 송신을 수행하는 시스템<br>
+          ③ 수신 시스템: 수신 데이터를 인터페이스 테이블이나 파일로 생성하는 시스템
+        </div>
+        <div class="acc-explain">📌 송신→(형식변환)→연계서버→수신 흐름! 연계 서버가 중간에서 모든 변환·전송 처리</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <div class="q-num">5</div>
+        <div class="q-text">웹 서비스 3대 구성 기술 XML, SOAP, WSDL을 각각 한 줄로 설명하시오. <span class="badge badge-a">A</span></div>
+        <span class="arr">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-answer">
+          ① XML: 사용자가 직접 태그를 정의할 수 있는 다목적 마크업 언어로, 웹 서비스의 데이터 표현 형식<br>
+          ② SOAP: HTTP 기반으로 XML을 교환하기 위한 통신 규약으로, 웹 서비스의 메시지 전송 프로토콜<br>
+          ③ WSDL: XML로 작성되며 웹 서비스의 서식과 프로토콜을 기술하고 게시하기 위한 언어로, UDDI의 기초
+        </div>
+        <div class="acc-explain">📌 XML(형식) + SOAP(전송) + WSDL(설명) = 웹 서비스 3총사!</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <div class="q-num">6</div>
+        <div class="q-text">WSDL이 XML로 작성된다는 사실과 관련하여 WSDL과 UDDI의 관계를 서술하시오. <span class="badge badge-a">A</span></div>
+        <span class="arr">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-answer">
+          WSDL은 XML로 작성되며 UDDI의 기초가 된다.<br>
+          서비스 제공자는 자신의 웹 서비스를 WSDL로 기술하여 UDDI 레지스트리에 등록하고, 서비스 요청자는 UDDI에서 원하는 서비스를 검색한 후 WSDL 파일을 받아 서버에서 어떠한 조작이 가능한지 파악한다.
+        </div>
+        <div class="acc-explain">📌 WSDL → UDDI에 등록 → 클라이언트가 UDDI에서 검색하여 WSDL 획득 → SOAP으로 서비스 호출</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <div class="q-num">7</div>
+        <div class="q-text">다음 빈칸을 채우시오. "SOAP은 컴퓨터 네트워크 상에서 ( )을(를) 이용하여 XML을 교환하기 위한 통신 규약이다." <span class="badge badge-a">A</span></div>
+        <span class="arr">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-answer">HTTP/HTTPS, SMTP</div>
+        <div class="acc-explain">📌 SOAP = HTTP/HTTPS, SMTP 등 위에서 XML 교환. 방화벽 통과 가능한 이유 = HTTP 기반!</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <div class="q-num">8</div>
+        <div class="q-text">XML과 HTML의 차이점을 2가지 이상 서술하시오. <span class="badge badge-a">A</span></div>
+        <span class="arr">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-answer">
+          ① 태그 정의: XML은 사용자가 직접 태그를 정의할 수 있지만, HTML은 미리 정해진 태그만 사용 가능<br>
+          ② 목적: XML은 데이터의 구조와 내용을 표현하기 위한 언어이고, HTML은 웹 페이지의 화면 표시를 위한 언어<br>
+          ③ 확장성: XML은 무한히 확장 가능하지만, HTML은 정해진 태그 외에 확장이 제한적
+        </div>
+        <div class="acc-explain">📌 XML = 데이터 저장·교환 목적 / HTML = 화면 표시 목적. 태그 정의 여부가 핵심 차이!</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <div class="q-num">9</div>
+        <div class="q-text">다음 설명이 가리키는 용어를 쓰시오. "웹 서비스에서 사용되는 메시지의 형식과 처리 방법을 지정하는 통신 규약으로, XML을 기반으로 하며 최근에는 RESTful 프로토콜로 대체되기도 한다." <span class="badge badge-a">A</span></div>
+        <span class="arr">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-answer">SOAP (Simple Object Access Protocol)</div>
+        <div class="acc-explain">📌 핵심 요약 파일에 정확히 "최근에는 무거운 구조의 SOAP 대신 RESTful 프로토콜을 이용하기도 한다"고 언급!</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <div class="q-num">10</div>
+        <div class="q-text">웹 서비스(Web Service)의 핵심 구성 기술 4가지를 쓰고 각각 간단히 설명하시오. <span class="badge badge-a">A</span></div>
+        <span class="arr">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-answer">
+          ① XML(eXtensible Markup Language): 사용자 정의 태그 기반 다목적 마크업 언어. 웹 서비스의 데이터 표현 형식<br>
+          ② SOAP(Simple Object Access Protocol): HTTP 기반으로 XML을 교환하기 위한 통신 규약. 웹 서비스 메시지 전송<br>
+          ③ WSDL(Web Services Description Language): 웹 서비스의 서식과 프로토콜을 XML로 기술·게시하는 언어. UDDI 기초<br>
+          ④ UDDI(Universal Description Discovery Integration): 웹 서비스를 등록하고 검색하기 위한 디렉터리 서비스
+        </div>
+        <div class="acc-explain">📌 XML(표현) + SOAP(전송) + WSDL(기술) + UDDI(검색) = 웹 서비스 4대 핵심 기술!</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB 7: 암기 체크 ===== -->
+<div class="tab-content" id="t7">
+  <div class="section">
+    <div class="section-title">✅ 3장 핵심 암기 체크리스트</div>
+    <div class="check-header">
+      <span style="font-weight:700;color:var(--text-light);font-size:0.88rem">진행도</span>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      <span class="progress-text" id="prog-text">0 / 20</span>
+    </div>
+    <div id="check-list">
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">XML = 사용자 정의 태그 가능한 다목적 마크업 언어 <span style="font-size:0.7rem;padding:1px 6px;border-radius:20px;background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">XML = 트리 구조 (상위 태그 → 여러 하위 태그) <span style="font-size:0.7rem;padding:1px 6px;border-radius:20px;background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">XML 개발 배경: HTML 호환 문제 + SGML 복잡성 해결 <span style="font-size:0.7rem;padding:1px 6px;border-radius:20px;background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">SOAP = HTTP/HTTPS·SMTP 이용하여 XML 교환하는 통신 규약 <span style="font-size:0.7rem;padding:1px 6px;border-radius:20px;background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">SOAP = HTTP 기반 → 프록시·방화벽 영향 없이 통신 가능 <span style="font-size:0.7rem;padding:1px 6px;border-radius:20px;background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">최근 무거운 SOAP 대신 RESTful 프로토콜 사용하기도 함 <span style="font-size:0.7rem;padding:1px 6px;border-radius:20px;background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">SOAP 메시지 구조: Envelope > Header > Body <span style="font-size:0.7rem;padding:1px 6px;border-radius:20px;background:#fff3e0;color:#ff6d00;border:1px solid #ff6d00">B</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">WSDL = 웹 서비스 서식·프로토콜을 표준적으로 기술·게시하는 언어 <span style="font-size:0.7rem;padding:1px 6px;border-radius:20px;background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">WSDL = XML로 작성, UDDI의 기초 <span style="font-size:0.7rem;padding:1px 6px;border-radius:20px;background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">WSDL + SOAP + XML 스키마 = 인터넷 웹 서비스 제공에 사용 <span style="font-size:0.7rem;padding:1px 6px;border-radius:20px;background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">클라이언트는 WSDL 읽어 서버 조작 가능 여부 파악 <span style="font-size:0.7rem;padding:1px 6px;border-radius:20px;background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">연계 서버 = 데이터 변환 + 송수신 모든 처리 담당 <span style="font-size:0.7rem;padding:1px 6px;border-radius:20px;background:#fffde7;color:#f9a825;border:1px solid #f9a825">C</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">송신 시스템 = 데이터를 전송 형식에 맞게 변환·송신 <span style="font-size:0.7rem;padding:1px 6px;border-radius:20px;background:#fffde7;color:#f9a825;border:1px solid #f9a825">C</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">수신 시스템 = 수신 데이터를 인터페이스 테이블/파일로 생성 <span style="font-size:0.7rem;padding:1px 6px;border-radius:20px;background:#fffde7;color:#f9a825;border:1px solid #f9a825">C</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">웹 서비스 3대 구성: XML(표현) + SOAP(전송) + WSDL(기술) <span style="font-size:0.7rem;padding:1px 6px;border-radius:20px;background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">UDDI = 웹 서비스 등록·검색 디렉터리 (WSDL의 기초) <span style="font-size:0.7rem;padding:1px 6px;border-radius:20px;background:#ede7f6;color:#5e35b1;border:1px solid #9575cd">외부</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">REST = URI + HTTP 메서드로 자원 표현하는 아키텍처 스타일 <span style="font-size:0.7rem;padding:1px 6px;border-radius:20px;background:#ede7f6;color:#5e35b1;border:1px solid #9575cd">외부</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">HTTP 메서드: GET(조회) POST(생성) PUT(전체수정) DELETE(삭제) <span style="font-size:0.7rem;padding:1px 6px;border-radius:20px;background:#ede7f6;color:#5e35b1;border:1px solid #9575cd">외부</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">SOAP vs REST: SOAP(엄격·XML전용·무거움) / REST(유연·경량·다포맷) <span style="font-size:0.7rem;padding:1px 6px;border-radius:20px;background:#ede7f6;color:#5e35b1;border:1px solid #9575cd">외부</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">XML vs JSON: XML(태그기반·무거움) / JSON(키-값·경량·REST에 적합) <span style="font-size:0.7rem;padding:1px 6px;border-radius:20px;background:#ede7f6;color:#5e35b1;border:1px solid #9575cd">외부</span></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function show(tabId, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toggleAcc(header) {
+  const body = header.nextElementSibling;
+  const isOpen = header.classList.contains('open');
+  document.querySelectorAll('.acc-header.open').forEach(h => {
+    h.classList.remove('open');
+    h.nextElementSibling.classList.remove('show');
+  });
+  if (!isOpen) {
+    header.classList.add('open');
+    body.classList.add('show');
+  }
+}
+
+const TOTAL_CHECKS = 20;
+function updateCheckProgress() {
+  const done = document.querySelectorAll('.check-item.done').length;
+  document.getElementById('prog-fill').style.width = (done / TOTAL_CHECKS * 100) + '%';
+  document.getElementById('prog-text').textContent = done + ' / ' + TOTAL_CHECKS;
+}
+
+function toggleCheck(item) {
+  item.classList.toggle('done');
+  const box = item.querySelector('.check-box');
+  box.textContent = item.classList.contains('done') ? '✓' : '';
+  updateCheckProgress();
+}
+
+updateCheckProgress();
+</script>
+</body>
+</html>

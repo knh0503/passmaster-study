@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>5장. 인터페이스 구현 | PassMaster AI</title>
+  <style>
+    :root {
+      --primary: #0891b2;
+      --primary-light: #22d3ee;
+      --primary-soft: #cffafe;
+      --secondary: #4f46e5;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --dark: #083344;
+      --bg: #f0faff;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 20px rgba(8,145,178,0.08);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Pretendard','Noto Sans KR','Apple SD Gothic Neo',sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; }
+
+    header {
+      background: linear-gradient(135deg,#083344 0%,#0c4a6e 55%,#0891b2 100%);
+      color: #fff; padding: 40px 20px 32px; text-align: center; position: relative; overflow: hidden;
+    }
+    header::before { content:''; position:absolute; top:-50px; right:-50px; width:220px; height:220px; background:rgba(255,255,255,0.04); border-radius:50%; }
+    header::after  { content:''; position:absolute; bottom:-60px; left:-30px; width:180px; height:180px; background:rgba(255,255,255,0.03); border-radius:50%; }
+    .hd-badge { display:inline-block; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25); border-radius:20px; padding:4px 16px; font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:12px; }
+    header h1 { font-size:24px; font-weight:900; margin-bottom:6px; }
+    header p  { font-size:13px; opacity:.75; }
+
+    nav.toc {
+      background:#fff; border-bottom:2px solid var(--border);
+      position: sticky; top:0; z-index:100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      overflow-x:auto; white-space:nowrap;
+    }
+    .toc-inner { display:flex; padding:0 12px; }
+    .toc-btn {
+      flex-shrink:0; padding:13px 14px;
+      border:none; background:none; font-size:12px; font-weight:600; color:var(--muted);
+      cursor:pointer; border-bottom:3px solid transparent; transition:all .2s; white-space:nowrap;
+    }
+    .toc-btn.active { color:var(--primary); border-bottom-color:var(--primary); }
+    .toc-btn:hover:not(.active) { color:var(--primary-light); }
+
+    main { max-width:900px; margin:0 auto; padding:28px 16px 72px; }
+    .section { display:none; }
+    .section.active { display:block; }
+
+    .card { background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); border:1px solid var(--border); padding:24px; margin-bottom:18px; }
+    .sec-title { display:flex; align-items:center; gap:10px; font-size:18px; font-weight:800; color:var(--dark); margin-bottom:18px; }
+    .sec-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+    .ic-cyan   { background:rgba(8,145,178,.12); }
+    .ic-indigo { background:rgba(79,70,229,.12); }
+    .ic-sky    { background:rgba(14,165,233,.12); }
+    .ic-green  { background:rgba(34,197,94,.12); }
+    .ic-amber  { background:rgba(245,158,11,.12); }
+    .ic-rose   { background:rgba(244,63,94,.12); }
+    .ic-violet { background:rgba(139,92,246,.12); }
+    .ic-teal   { background:rgba(20,184,166,.12); }
+
+    .grade { display:inline-block; font-size:10px; font-weight:700; padding:2px 8px; border-radius:20px; margin-left:6px; vertical-align:middle; }
+    .ga { background:#fef3c7; color:#b45309; }
+    .gb { background:#dbeafe; color:#1d4ed8; }
+    .gc { background:#f1f5f9; color:#64748b; }
+
+    .concept { border-left:4px solid var(--primary); padding:14px 16px; background:#f0faff; border-radius:0 10px 10px 0; margin-bottom:14px; }
+    .concept .con-title { font-size:14px; font-weight:800; color:var(--dark); margin-bottom:4px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .concept .con-body  { font-size:13px; color:var(--text); }
+    .concept.indigo{ border-left-color:#4f46e5; background:#eef2ff; }
+    .concept.green { border-left-color:var(--success); background:#f0fdf4; }
+    .concept.amber { border-left-color:var(--warning); background:#fffbeb; }
+    .concept.rose  { border-left-color:var(--danger);  background:#fff1f2; }
+    .concept.violet{ border-left-color:#8b5cf6; background:#f5f3ff; }
+    .concept.teal  { border-left-color:#14b8a6; background:#f0fdfa; }
+
+    .tbl { width:100%; border-collapse:separate; border-spacing:0; border-radius:12px; overflow:hidden; border:1px solid var(--border); margin:12px 0; font-size:13px; }
+    .tbl th { padding:10px 14px; background:#083344; color:#fff; font-size:12px; font-weight:700; text-align:left; }
+    .tbl td { padding:10px 14px; border-top:1px solid var(--border); vertical-align:top; }
+    .tbl tr:hover td { background:#f9fafb; }
+    .tbl td.label { font-weight:700; color:var(--primary); white-space:nowrap; }
+    .tbl td.center { text-align:center; }
+
+    .formula { background:#083344; color:#a5f3fc; border-radius:10px; padding:16px 18px; font-family:'Fira Code','Consolas',monospace; font-size:13px; line-height:2; margin:12px 0; overflow-x:auto; }
+    .formula .kw  { color:#67e8f9; }
+    .formula .val { color:#34d399; }
+    .formula .cmt { color:#64748b; }
+
+    .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
+    .flow-step { background:var(--primary-soft); color:var(--primary); border-radius:8px; padding:7px 14px; font-size:13px; font-weight:700; }
+    .flow-step.amber { background:#fef3c7; color:#b45309; }
+    .flow-step.green { background:#dcfce7; color:#15803d; }
+    .flow-step.rose  { background:#fee2e2; color:#dc2626; }
+    .flow-step.violet{ background:#ede9fe; color:#6d28d9; }
+    .flow-arr  { color:var(--muted); font-size:16px; }
+
+    /* 미들웨어 카드 그리드 */
+    .mw-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; margin-top:12px; }
+    .mw-card { border:1.5px solid var(--border); border-radius:12px; padding:14px 16px; background:#fff; transition:box-shadow .2s, border-color .2s; }
+    .mw-card:hover { box-shadow:0 4px 16px rgba(8,145,178,.12); border-color:var(--primary-light); }
+    .mw-card .mc-name { font-size:13px; font-weight:800; color:var(--dark); margin-bottom:2px; }
+    .mw-card .mc-en   { font-size:11px; color:var(--primary); background:var(--primary-soft); padding:2px 8px; border-radius:6px; display:inline-block; margin-bottom:6px; }
+    .mw-card .mc-desc { font-size:12px; color:var(--muted); line-height:1.6; }
+    .mw-card .mc-ex   { font-size:11px; color:#059669; background:#d1fae5; padding:2px 7px; border-radius:5px; margin-top:5px; display:inline-block; }
+
+    /* EAI 방식 카드 */
+    .eai-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin-top:12px; }
+    .eai-card { border:1.5px solid var(--border); border-radius:10px; padding:12px 14px; background:#fff; }
+    .eai-card .ec-name { font-size:13px; font-weight:800; color:var(--dark); margin-bottom:4px; }
+    .eai-card .ec-desc { font-size:12px; color:var(--muted); line-height:1.6; }
+    .eai-card.highlight { border-color:var(--primary); background:#f0faff; }
+
+    /* 검증 도구 카드 */
+    .tool-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; margin-top:12px; }
+    .tool-card { border:1.5px solid var(--border); border-radius:12px; padding:14px 16px; background:#fff; transition:box-shadow .2s, border-color .2s; }
+    .tool-card:hover { box-shadow:0 4px 16px rgba(8,145,178,.12); border-color:var(--primary-light); }
+    .tool-card .tc-name { font-size:14px; font-weight:800; color:var(--dark); margin-bottom:4px; }
+    .tool-card .tc-type { font-size:11px; font-weight:700; padding:2px 8px; border-radius:6px; display:inline-block; margin-bottom:6px; }
+    .tool-card .tc-desc { font-size:12px; color:var(--muted); line-height:1.6; }
+    .badge-unit  { background:#dbeafe; color:#1d4ed8; }
+    .badge-auto  { background:#dcfce7; color:#15803d; }
+    .badge-web   { background:#ede9fe; color:#6d28d9; }
+
+    /* 보안 프로토콜 */
+    .sec-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:12px 0; }
+    .sec-card { border-radius:10px; padding:14px 16px; text-align:center; }
+    .sec-card.ipsec { background:#fffbeb; border:1.5px solid #fde68a; }
+    .sec-card.ssl   { background:#f0fdf4; border:1.5px solid #86efac; }
+    .sec-card.shttp { background:#f0f9ff; border:1.5px solid #7dd3fc; }
+    .sec-card .sc-name { font-size:14px; font-weight:800; color:var(--dark); }
+    .sec-card .sc-layer { font-size:11px; font-weight:700; padding:2px 8px; border-radius:20px; margin:6px auto 8px; display:inline-block; }
+    .sc-layer.network { background:#fef3c7; color:#b45309; }
+    .sc-layer.transport { background:#dcfce7; color:#166534; }
+    .sc-layer.app { background:#dbeafe; color:#1d4ed8; }
+    .sec-card .sc-desc { font-size:12px; color:var(--muted); line-height:1.6; text-align:left; }
+
+    /* 퀴즈 */
+    .quiz-item { border:1.5px solid var(--border); border-radius:12px; margin-bottom:14px; overflow:hidden; background:#fff; }
+    .quiz-q { padding:16px 18px; background:#f0faff; border-bottom:1px solid var(--border); }
+    .quiz-q .q-num { font-size:11px; font-weight:700; color:var(--primary); letter-spacing:1px; margin-bottom:6px; }
+    .quiz-q .q-txt { font-size:14px; font-weight:600; color:var(--dark); line-height:1.65; }
+    .quiz-q .q-hint { font-size:12px; color:var(--muted); margin-top:6px; }
+    .quiz-input-area { padding:14px 18px; }
+    .quiz-input { width:100%; padding:10px 14px; border:1.5px solid var(--border); border-radius:8px; font-size:13px; font-family:inherit; resize:vertical; min-height:52px; transition:border-color .2s; }
+    .quiz-input:focus { outline:none; border-color:var(--primary); }
+    .quiz-btns { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+    .btn-check  { padding:8px 18px; background:var(--primary); color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; transition:background .2s; }
+    .btn-check:hover { background:#0e7490; }
+    .btn-reveal { padding:8px 18px; background:#f1f5f9; color:var(--muted); border:1.5px solid var(--border); border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; }
+    .btn-reveal:hover { background:#e2e8f0; color:var(--dark); }
+    .quiz-result { margin-top:12px; padding:12px 16px; border-radius:8px; font-size:13px; display:none; }
+    .quiz-result.correct   { background:#dcfce7; border:1px solid #bbf7d0; color:#15803d; }
+    .quiz-result.incorrect { background:#fee2e2; border:1px solid #fecaca; color:#dc2626; }
+    .quiz-result.revealed  { background:#f0faff; border:1px solid #a5f3fc; color:#0e7490; }
+    .ans-detail { margin-top:8px; padding:10px 14px; background:rgba(255,255,255,0.7); border-radius:6px; font-size:12.5px; line-height:1.7; }
+    .ans-detail strong { color:var(--primary); }
+
+    /* 체크리스트 */
+    .chklist { list-style:none; }
+    .chklist li { display:flex; align-items:flex-start; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; cursor:pointer; border-radius:6px; padding-left:4px; transition:background .15s; }
+    .chklist li:last-child { border-bottom:none; }
+    .chklist li:hover { background:#f0faff; }
+    .chk-box { width:20px; height:20px; min-width:20px; border-radius:5px; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; transition:all .2s; margin-top:1px; }
+    .chklist li.done .chk-box { background:var(--success); border-color:var(--success); }
+    .chklist li.done .chk-box::after { content:'✓'; color:#fff; font-size:12px; font-weight:700; }
+    .chklist li.done span { text-decoration:line-through; color:var(--muted); }
+
+    .tip { background:linear-gradient(135deg,#cffafe,#e0f7ff); border-left:4px solid var(--primary); border-radius:0 10px 10px 0; padding:12px 16px; font-size:13px; margin:12px 0; }
+    .tip strong { color:var(--primary); }
+    .tip.amber { background:linear-gradient(135deg,#fffbeb,#fef3c7); border-left-color:#f59e0b; }
+    .tip.amber strong { color:#b45309; }
+
+    .sub-title { font-size:15px; font-weight:800; color:var(--dark); margin:20px 0 10px; display:flex; align-items:center; gap:6px; }
+    .sub-title::before { content:''; display:inline-block; width:4px; height:16px; background:var(--primary); border-radius:2px; }
+
+    .code-box { background:#083344; color:#a5f3fc; border-radius:10px; padding:14px 18px; font-family:'Fira Code','Consolas',monospace; font-size:13px; line-height:1.8; margin:10px 0; overflow-x:auto; }
+    .code-box .cb-key { color:#67e8f9; font-weight:700; }
+    .code-box .cb-val { color:#34d399; }
+    .code-box .cb-str { color:#fde68a; }
+
+    @media(max-width:600px){
+      header h1 { font-size:19px; }
+      .tbl { font-size:12px; }
+      .mw-grid, .eai-grid, .tool-grid { grid-template-columns:1fr; }
+      .sec-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="hd-badge">PassMaster AI · 5장</div>
+  <h1>🔌 인터페이스 구현</h1>
+  <p>핵심 이론 정리 + 주관식 기출 문제 완전 분석 (A·B등급 중심)</p>
+</header>
+
+<!-- TOC -->
+<nav class="toc">
+  <div class="toc-inner">
+    <button class="toc-btn active" onclick="show('s1',this)">🔍 요구사항 검증</button>
+    <button class="toc-btn" onclick="show('s2',this)">⚙️ 미들웨어</button>
+    <button class="toc-btn" onclick="show('s3',this)">🏢 EAI</button>
+    <button class="toc-btn" onclick="show('s4',this)">📦 JSON·AJAX</button>
+    <button class="toc-btn" onclick="show('s5',this)">🔒 인터페이스 보안</button>
+    <button class="toc-btn" onclick="show('s6',this)">🛠️ 검증 도구</button>
+    <button class="toc-btn" onclick="show('s7',this)">📝 기출 문제</button>
+    <button class="toc-btn" onclick="show('s8',this)">✅ 암기 체크</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ════ S1: 요구사항 검증 ════ -->
+<div id="s1" class="section active">
+  <div class="card">
+    <div class="sec-title"><span class="sec-icon ic-cyan">🔍</span>요구사항 검증 방법</div>
+
+    <div class="concept">
+      <div class="con-title">117 요구사항 검토(Requirements Review) <span class="grade gb">B등급</span></div>
+      <div class="con-body">
+        여러 검토자들이 요구사항 명세서의 <strong>오류 확인 및 표준 준수 여부</strong> 등의 결합 여부를 검토하는 방법
+      </div>
+    </div>
+
+    <table class="tbl">
+      <thead><tr><th style="width:26%">검토 방법</th><th>핵심 설명</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="label">동료 검토<br><small style="font-weight:400;color:var(--muted)">Peer Review</small></td>
+          <td>요구사항 명세서 <strong>작성자가 직접 내용을 설명</strong>하고 동료들이 이를 들으면서 결함을 발견</td>
+        </tr>
+        <tr>
+          <td class="label">워크스루<br><small style="font-weight:400;color:var(--muted)">Walk Through</small></td>
+          <td>검토 회의 <strong>전에</strong> 요구사항 명세서를 미리 배포하여 <strong>사전 검토</strong>한 후, 짧은 검토 회의를 통해 결함 발견</td>
+        </tr>
+        <tr>
+          <td class="label">인스펙션<br><small style="font-weight:400;color:var(--muted)">Inspection</small></td>
+          <td>요구사항 명세서 <strong>작성자를 제외한</strong> 다른 검토 전문가들이 명세서를 확인하면서 결함 발견</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="concept green" style="margin-top:14px;">
+      <div class="con-title">프로토타이핑(Prototyping)</div>
+      <div class="con-body">
+        사용자의 요구사항을 정확히 파악하기 위해 <strong>설계 개발 단계에서 견본품(Prototype)을 만들어 최종 결과물을 예측</strong>한다.
+      </div>
+    </div>
+
+    <div class="concept amber">
+      <div class="con-title">테스트 설계 / CASE 도구 활용</div>
+      <div class="con-body">
+        • <strong>테스트 설계</strong> : 요구사항은 테스트할 수 있도록 작성되어야 하며, 테스트 케이스를 생성하여 현실적으로 테스트 가능한지 검토<br>
+        • <strong>CASE 도구 활용</strong> : 일관성 분석(Consistency Analysis)을 통해 요구사항 변경사항의 추적, 분석, 관리, 표준 준수 여부 확인
+      </div>
+    </div>
+
+    <div class="tip">🎯 <strong>기출 포인트:</strong> "작성자가 직접 설명" = 동료검토 / "사전 검토 후 짧은 회의" = 워크스루 / "작성자 제외 전문가 검토" = 인스펙션 — 3가지 차이점이 핵심!</div>
+  </div>
+</div>
+
+<!-- ════ S2: 미들웨어 ════ -->
+<div id="s2" class="section">
+  <div class="card">
+    <div class="sec-title"><span class="sec-icon ic-sky">⚙️</span>미들웨어 (Middleware)</div>
+
+    <div class="concept">
+      <div class="con-title">118 미들웨어 개요 <span class="grade gb">B등급</span></div>
+      <div class="con-body">
+        • <strong>운영체제와 응용 프로그램</strong>, 또는 <strong>서버와 클라이언트 사이</strong>에서 다양한 서비스를 제공하는 소프트웨어<br>
+        • 표준화된 인터페이스를 제공함으로써 <strong>시스템 간의 데이터 교환에 일관성</strong>을 보장<br>
+        • 미들웨어의 종류: <strong>DB, RPC, MOM, TP-Monitor, ORB, WAS</strong>
+      </div>
+    </div>
+
+    <div class="sub-title">119 미들웨어의 종류 <span class="grade gb">B등급</span></div>
+    <div class="mw-grid">
+      <div class="mw-card">
+        <div class="mc-name">DB</div>
+        <div class="mc-en">DataBase</div>
+        <div class="mc-desc">데이터베이스 벤더가 제공하는 클라이언트에서 <strong>원격의 데이터베이스와 연결</strong>하는 미들웨어</div>
+        <span class="mc-ex">2-Tier 아키텍처</span>
+      </div>
+      <div class="mw-card">
+        <div class="mc-name">RPC</div>
+        <div class="mc-en">Remote Procedure Call (원격 프로시저 호출)</div>
+        <div class="mc-desc">응용 프로그램의 프로시저를 사용하여 <strong>원격 프로시저를 마치 로컬 프로시저처럼 호출</strong>하는 미들웨어</div>
+      </div>
+      <div class="mw-card">
+        <div class="mc-name">MOM</div>
+        <div class="mc-en">Message Oriented Middleware (메시지 지향 미들웨어)</div>
+        <div class="mc-desc">메시지 기반의 <strong>비동기형 메시지</strong>를 전달하는 미들웨어. <strong>이기종 분산 데이터 시스템의 데이터 동기화</strong>에 많이 사용</div>
+      </div>
+      <div class="mw-card">
+        <div class="mc-name">TP-Monitor</div>
+        <div class="mc-en">Transaction Processing Monitor (트랜잭션 처리 모니터)</div>
+        <div class="mc-desc"><strong>온라인 트랜잭션 업무</strong>에서 트랜잭션을 처리 및 감시하는 미들웨어. 항공·철도 예약처럼 사용자 수가 증가해도 빠른 응답 속도 유지</div>
+      </div>
+      <div class="mw-card">
+        <div class="mc-name">ORB</div>
+        <div class="mc-en">Object Request Broker (객체 요청 브로커)</div>
+        <div class="mc-desc"><strong>CORBA 표준 스펙을 구현</strong>한 <strong>객체 지향 미들웨어</strong>. 최근에는 TP-Monitor의 장점인 트랜잭션 처리와 모니터링 기능 추가</div>
+      </div>
+      <div class="mw-card">
+        <div class="mc-name">WAS</div>
+        <div class="mc-en">Web Application Server</div>
+        <div class="mc-desc">사용자의 요구에 따라 변하는 <strong>동적인 콘텐츠를 처리</strong>하기 위한 미들웨어. <strong>웹 환경 구현</strong>을 위한 미들웨어. JAVA, EJB 컴포넌트 기반</div>
+      </div>
+    </div>
+
+    <div class="tip">🎯 <strong>암기 TIP:</strong> <strong>DB·RPC·MOM·TP-Monitor·ORB·WAS</strong> — 각 약어와 특징을 연결해서 암기! "비동기 메시지=MOM", "객체지향=ORB(CORBA)", "동적 웹콘텐츠=WAS"</div>
+  </div>
+</div>
+
+<!-- ════ S3: EAI ════ -->
+<div id="s3" class="section">
+  <div class="card">
+    <div class="sec-title"><span class="sec-icon ic-amber">🏢</span>EAI (Enterprise Application Integration)</div>
+
+    <div class="concept amber">
+      <div class="con-title">120 EAI 개요 <span class="grade ga">A등급 ⭐</span></div>
+      <div class="con-body">
+        기업 내 각종 <strong>애플리케이션 및 플랫폼 간의 정보 전달, 연계, 통합</strong> 등 상호 연동이 가능하게 해주는 솔루션<br>
+        → 비즈니스 간 통합 및 연계성을 증대시켜 효율적인 운영 가능
+      </div>
+    </div>
+
+    <div class="sub-title">EAI 구축 유형 (4가지)</div>
+    <div class="eai-grid">
+      <div class="eai-card">
+        <div class="ec-name">📍 Point-to-Point</div>
+        <div class="ec-desc">
+          • 가장 <strong>기본적인</strong> 애플리케이션 통합 방식<br>
+          • 애플리케이션을 <strong>1:1로 연결</strong><br>
+          • ❌ 변경 및 재사용이 어려움
+        </div>
+      </div>
+      <div class="eai-card highlight">
+        <div class="ec-name">🌐 Hub &amp; Spoke</div>
+        <div class="ec-desc">
+          • <strong>단일 허브 시스템</strong>을 통해 데이터를 전송하는 <strong>중앙 집중형</strong> 방식<br>
+          • ✅ 확장 및 유지 보수 용이<br>
+          • ❌ 허브 장애 발생 시 시스템 전체에 영향
+        </div>
+      </div>
+      <div class="eai-card highlight">
+        <div class="ec-name">🚌 Message Bus (ESB 방식)</div>
+        <div class="ec-desc">
+          • 애플리케이션 사이에 <strong>미들웨어를 두어 처리</strong>하는 방식<br>
+          • ✅ 확장성이 뛰어나며 <strong>대용량 처리</strong> 가능
+        </div>
+      </div>
+      <div class="eai-card">
+        <div class="ec-name">🔀 Bus Hybrid</div>
+        <div class="ec-desc">
+          • <strong>Hub &amp; Spoke</strong>와 <strong>Message Bus</strong>의 <strong>혼합 방식</strong><br>
+          • 그룹 내: Hub &amp; Spoke, 그룹 간: Message Bus<br>
+          • ✅ 데이터 병목 현상 최소화
+        </div>
+      </div>
+    </div>
+
+    <div class="tip amber">⭐ <strong>시험 핵심:</strong> EAI의 4가지 구축 유형명 + 각 특징 빈칸 채우기 빈출! "허브 장애 → 전체 영향 = Hub & Spoke" / "대용량 처리 = Message Bus(ESB)"</div>
+  </div>
+</div>
+
+<!-- ════ S4: JSON·AJAX ════ -->
+<div id="s4" class="section">
+  <div class="card">
+    <div class="sec-title"><span class="sec-icon ic-green">📦</span>JSON & AJAX</div>
+
+    <div class="concept green">
+      <div class="con-title">121 JSON (JavaScript Object Notation) <span class="grade ga">A등급 ⭐</span></div>
+      <div class="con-body">
+        • 웹과 컴퓨터 프로그램에서 <strong>용량이 적은 데이터를 교환하기 위해</strong> 데이터 객체를 <strong>속성·값의 쌍(Attribute-Value Pairs)</strong> 형태로 표현하는 <strong>개방형 표준 포맷</strong><br>
+        • 비동기 처리에 사용되는 <strong>AJAX에서 XML을 대체</strong>하여 사용<br><br>
+        <div class="code-box">
+          <span class="cb-key">{</span><br>
+          &nbsp;&nbsp;<span class="cb-str">"name"</span> : <span class="cb-val">"홍길동"</span>,<br>
+          &nbsp;&nbsp;<span class="cb-str">"age"</span>  : <span class="cb-val">25</span>,<br>
+          &nbsp;&nbsp;<span class="cb-str">"city"</span> : <span class="cb-val">"서울"</span><br>
+          <span class="cb-key">}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept teal">
+      <div class="con-title">122 AJAX (Asynchronous JavaScript and XML) <span class="grade ga">A등급 ⭐</span></div>
+      <div class="con-body">
+        • <strong>자바 스크립트(JavaScript)</strong>를 사용하여 클라이언트와 서버 간에 XML 데이터를 주고 받는 <strong>비동기(Asynchronous) 통신 기술</strong><br>
+        • <strong>전체 페이지를 새로 고치지 않고도</strong> 웹 페이지 <strong>일부 영역만을 업데이트</strong>할 수 있다
+      </div>
+    </div>
+
+    <div class="sub-title">JSON vs XML 비교</div>
+    <table class="tbl">
+      <thead><tr><th>구분</th><th>JSON</th><th>XML</th></tr></thead>
+      <tbody>
+        <tr><td class="label">형식</td><td>속성·값의 쌍 (키:값)</td><td>태그(Tag) 형식</td></tr>
+        <tr><td class="label">용량</td><td>✅ 가벼움 (용량 적음)</td><td>❌ 상대적으로 무거움</td></tr>
+        <tr><td class="label">가독성</td><td>✅ 단순하고 읽기 쉬움</td><td>다소 복잡</td></tr>
+        <tr><td class="label">사용처</td><td>AJAX 데이터 교환, REST API</td><td>문서 구조 표현, 레거시</td></tr>
+      </tbody>
+    </table>
+
+    <div class="tip">🎯 <strong>기출 포인트:</strong> "AJAX에서 XML 대체 = JSON" / "비동기 통신 기술 = AJAX" / "전체 페이지 새로고침 없이 일부만 업데이트 = AJAX"</div>
+  </div>
+</div>
+
+<!-- ════ S5: 인터페이스 보안 ════ -->
+<div id="s5" class="section">
+  <div class="card">
+    <div class="sec-title"><span class="sec-icon ic-rose">🔒</span>인터페이스 보안</div>
+
+    <div class="concept rose">
+      <div class="con-title">123 인터페이스 보안 기능 적용 <span class="grade gb">B등급</span></div>
+      <div class="con-body">
+        • 인터페이스의 보안성 향상을 위해 <strong>보안 취약점을 분석한 후 적절한 보안 기능을 적용</strong>하는 것<br>
+        • 인터페이스 보안 기능은 일반적으로 <strong>네트워크·애플리케이션·데이터베이스</strong> 영역에 적용
+      </div>
+    </div>
+
+    <table class="tbl">
+      <thead><tr><th style="width:22%">영역</th><th>보안 기능 적용 내용</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="label">네트워크 영역</td>
+          <td>인터페이스 송·수신 간 스니핑(Sniffing) 등을 이용한 데이터 탈취·변조 위협을 방지하기 위해 <strong>네트워크 트래픽에 암호화 설정</strong>. IPSec, SSL, S-HTTP 등의 방식 적용</td>
+        </tr>
+        <tr>
+          <td class="label">애플리케이션 영역</td>
+          <td>소프트웨어 개발 <strong>보안 가이드를 참조</strong>하여 애플리케이션 코드 상의 보안 취약점을 보완하는 방향으로 보안 기능 적용</td>
+        </tr>
+        <tr>
+          <td class="label">데이터베이스 영역</td>
+          <td>데이터베이스, 스키마, 엔티티의 <strong>접근 권한</strong>과 프로시저(Procedure), 트리거(Trigger) 등 데이터베이스 동작 객체의 <strong>보안 취약점에 보안 기능 적용</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="sub-title">124 IPsec / SSL / S-HTTP <span class="grade ga">A등급 ⭐</span></div>
+    <div class="sec-grid">
+      <div class="sec-card ipsec">
+        <div class="sc-name">IPsec</div>
+        <div><span class="sc-layer network">네트워크 계층</span></div>
+        <div class="sc-desc">
+          • <strong>IP 패킷 단위</strong>의 데이터 변조 방지 및 은닉 기능<br>
+          • 암호화: 양방향(암호화·복호화 모두 가능)<br>
+          • 구성 요소: <strong>AH, ESP</strong><br>
+          • 운용 모드: <strong>터널 모드, 전송 모드</strong>
+        </div>
+      </div>
+      <div class="sec-card ssl">
+        <div class="sc-name">SSL</div>
+        <div><span class="sc-layer transport">전송 계층</span></div>
+        <div class="sc-desc">
+          • Secure Sockets Layer<br>
+          • <strong>TCP/IP 계층과 애플리케이션 계층 사이</strong>에서 인증, 암호화, 무결성 보장<br>
+          • 현재는 TLS(Transport Layer Security)로 발전
+        </div>
+      </div>
+      <div class="sec-card shttp">
+        <div class="sc-name">S-HTTP</div>
+        <div><span class="sc-layer app">애플리케이션 계층</span></div>
+        <div class="sc-desc">
+          • Secure Hypertext Transfer Protocol<br>
+          • 클라이언트와 서버 간에 전송되는 <strong>모든 메시지를 암호화</strong>하는 프로토콜
+        </div>
+      </div>
+    </div>
+
+    <div class="tip">🎯 <strong>기출 포인트:</strong> IPsec 구성 요소(AH, ESP) / IPsec 운용 모드(터널·전송) / SSL 계층 위치(TCP/IP와 애플리케이션 사이) / 세 프로토콜의 계층 차이!</div>
+  </div>
+</div>
+
+<!-- ════ S6: 검증 도구 ════ -->
+<div id="s6" class="section">
+  <div class="card">
+    <div class="sec-title"><span class="sec-icon ic-violet">🛠️</span>인터페이스 구현 검증 도구</div>
+
+    <div class="concept violet">
+      <div class="con-title">126 인터페이스 구현 검증 도구 <span class="grade ga">A등급 ⭐</span></div>
+      <div class="con-body">
+        인터페이스 구현을 검증하기 위해서는 <strong>인터페이스 단위 기능과 시나리오 등을 기반으로 하는 통합 테스트</strong>를 수행하기 위해 사용하는 테스트 자동화 도구가 필요하다.
+      </div>
+    </div>
+
+    <div class="tool-grid">
+      <div class="tool-card">
+        <div class="tc-name">xUnit</div>
+        <span class="tc-type badge-unit">단위 테스트 프레임워크</span>
+        <div class="tc-desc">
+          • 같은 테스트 코드를 여러 번 작성하지 않게 도와주며, 테스트마다 예상 결과를 기억할 필요가 없게 하는 <strong>자동화된 해법을 제공</strong><br>
+          • Smalltalk에서 처음 적용 → <strong>SUnit</strong>이라는 이름이었음<br>
+          • Java → JUnit / C++ → CppUnit / .NET → NUnit
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tc-name">STAF</div>
+        <span class="tc-type badge-auto">테스트 자동화 프레임워크</span>
+        <div class="tc-desc">
+          • 서비스 호출 및 컴포넌트 재사용 등 다양한 환경을 지원<br>
+          • <strong>크로스 플랫폼</strong>이나 <strong>분산 소프트웨어</strong>에서 테스트 환경 조성<br>
+          • 분산 소프트웨어 경우 각 분산 환경에 설치된 <strong>데몬(Daemon)</strong>이 프로그램 테스트에 대한 응답을 대신함
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tc-name">FitNesse</div>
+        <span class="tc-type badge-web">웹 기반 프레임워크</span>
+        <div class="tc-desc">
+          • <strong>웹 기반</strong> 테스트 케이스 설계, 실행, 결과 확인 등을 지원하는 테스트 프레임워크
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tc-name">NTAF</div>
+        <span class="tc-type badge-auto">통합 자동화 프레임워크</span>
+        <div class="tc-desc">
+          • FitNesse의 <strong>협업 기능</strong> + STAF의 <strong>재사용·확장성</strong>을 통합<br>
+          • <strong>NHN(Naver)</strong>의 테스트 자동화 프레임워크
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tc-name">Selenium</div>
+        <span class="tc-type badge-web">웹 테스트 프레임워크</span>
+        <div class="tc-desc">
+          • <strong>다양한 브라우저 및 개발 언어</strong>를 지원하는 웹 애플리케이션 테스트 프레임워크
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tc-name">watir</div>
+        <span class="tc-type badge-web">Ruby 기반 프레임워크</span>
+        <div class="tc-desc">
+          • 인터프리터 방식의 객체 지향 스크립트 언어인 <strong>Ruby</strong>를 사용하는 애플리케이션 테스트 프레임워크
+        </div>
+      </div>
+    </div>
+
+    <div class="tip">🎯 <strong>빈출 포인트:</strong> xUnit = 단위 테스트 자동화 / xUnit의 최초 이름 = SUnit(Smalltalk) / STAF = 분산 환경·크로스 플랫폼 / NTAF = NHN(Naver) / Selenium = 웹 브라우저 테스트</div>
+  </div>
+</div>
+
+<!-- ════ S7: 기출 문제 ════ -->
+<div id="s7" class="section">
+  <div class="card">
+    <div class="sec-title"><span class="sec-icon ic-rose">📝</span>주관식 기출 문제</div>
+    <p style="font-size:13px; color:var(--muted); margin-bottom:18px;">💡 답을 작성한 후 <strong>[정답 확인]</strong> 또는 <strong>[정답 보기]</strong>를 클릭하세요.</p>
+
+    <!-- Q1 -->
+    <div class="quiz-item">
+      <div class="quiz-q">
+        <div class="q-num">Q01 · A등급 · EAI</div>
+        <div class="q-txt">EAI(Enterprise Application Integration)란 무엇인지 설명하시오.</div>
+      </div>
+      <div class="quiz-input-area">
+        <textarea class="quiz-input" id="qi1" placeholder="EAI의 정의를 서술하세요"></textarea>
+        <div class="quiz-btns">
+          <button class="btn-check" onclick="checkQuiz(1,['애플리케이션','플랫폼','정보 전달','연계','통합','상호 연동'])">정답 확인</button>
+          <button class="btn-reveal" onclick="revealQuiz(1)">정답 보기</button>
+        </div>
+        <div id="qr1" class="quiz-result"><div class="ans-detail" id="qd1"></div></div>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="quiz-item">
+      <div class="quiz-q">
+        <div class="q-num">Q02 · A등급 · EAI 구축 유형</div>
+        <div class="q-txt">EAI 구축 유형 4가지를 쓰시오.</div>
+        <div class="q-hint">💡 힌트: 기본적인 1:1 연결 방식부터 혼합 방식까지</div>
+      </div>
+      <div class="quiz-input-area">
+        <textarea class="quiz-input" id="qi2" placeholder="4가지 구축 유형을 쓰세요"></textarea>
+        <div class="quiz-btns">
+          <button class="btn-check" onclick="checkQuiz(2,['Point-to-Point','Hub','Message Bus','Hybrid'])">정답 확인</button>
+          <button class="btn-reveal" onclick="revealQuiz(2)">정답 보기</button>
+        </div>
+        <div id="qr2" class="quiz-result"><div class="ans-detail" id="qd2"></div></div>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="quiz-item">
+      <div class="quiz-q">
+        <div class="q-num">Q03 · A등급 · JSON</div>
+        <div class="q-txt">JSON(JavaScript Object Notation)에 대해 설명하시오.</div>
+      </div>
+      <div class="quiz-input-area">
+        <textarea class="quiz-input" id="qi3" placeholder="JSON의 정의와 특징을 서술하세요"></textarea>
+        <div class="quiz-btns">
+          <button class="btn-check" onclick="checkQuiz(3,['속성','값의 쌍','개방형','표준 포맷','AJAX'])">정답 확인</button>
+          <button class="btn-reveal" onclick="revealQuiz(3)">정답 보기</button>
+        </div>
+        <div id="qr3" class="quiz-result"><div class="ans-detail" id="qd3"></div></div>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="quiz-item">
+      <div class="quiz-q">
+        <div class="q-num">Q04 · A등급 · AJAX</div>
+        <div class="q-txt">AJAX(Asynchronous JavaScript and XML)의 특징을 서술하시오.</div>
+      </div>
+      <div class="quiz-input-area">
+        <textarea class="quiz-input" id="qi4" placeholder="AJAX의 특징을 서술하세요"></textarea>
+        <div class="quiz-btns">
+          <button class="btn-check" onclick="checkQuiz(4,['비동기','전체 페이지','일부 영역','업데이트','XML'])">정답 확인</button>
+          <button class="btn-reveal" onclick="revealQuiz(4)">정답 보기</button>
+        </div>
+        <div id="qr4" class="quiz-result"><div class="ans-detail" id="qd4"></div></div>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="quiz-item">
+      <div class="quiz-q">
+        <div class="q-num">Q05 · A등급 · 보안 프로토콜</div>
+        <div class="q-txt">다음 설명에 해당하는 인터페이스 보안 프로토콜을 쓰시오.<br><br>"네트워크 계층에서 IP 패킷 단위의 데이터 변조 방지 및 은닉 기능을 제공하는 프로토콜로, 구성 요소로 AH와 ESP가 있으며, 터널 모드와 전송 모드로 운용된다."</div>
+      </div>
+      <div class="quiz-input-area">
+        <textarea class="quiz-input" id="qi5" placeholder="프로토콜 이름을 쓰세요"></textarea>
+        <div class="quiz-btns">
+          <button class="btn-check" onclick="checkQuiz(5,['IPsec','IPSec','ipsec'])">정답 확인</button>
+          <button class="btn-reveal" onclick="revealQuiz(5)">정답 보기</button>
+        </div>
+        <div id="qr5" class="quiz-result"><div class="ans-detail" id="qd5"></div></div>
+      </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="quiz-item">
+      <div class="quiz-q">
+        <div class="q-num">Q06 · A등급 · 보안 프로토콜</div>
+        <div class="q-txt">SSL(Secure Sockets Layer)이 적용되는 계층 위치를 쓰시오.</div>
+        <div class="q-hint">💡 힌트: 두 계층 사이에 위치합니다.</div>
+      </div>
+      <div class="quiz-input-area">
+        <textarea class="quiz-input" id="qi6" placeholder="SSL이 적용되는 계층 위치를 쓰세요"></textarea>
+        <div class="quiz-btns">
+          <button class="btn-check" onclick="checkQuiz(6,['TCP/IP','애플리케이션'])">정답 확인</button>
+          <button class="btn-reveal" onclick="revealQuiz(6)">정답 보기</button>
+        </div>
+        <div id="qr6" class="quiz-result"><div class="ans-detail" id="qd6"></div></div>
+      </div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="quiz-item">
+      <div class="quiz-q">
+        <div class="q-num">Q07 · A등급 · 검증 도구</div>
+        <div class="q-txt">인터페이스 구현 검증 도구 중 다음 설명에 해당하는 도구의 이름을 쓰시오.<br><br>"같은 테스트 코드를 여러 번 작성하지 않게 도와주며, 테스트마다 예상 결과를 기억할 필요가 없게 하는 자동화된 해법을 제공하는 단위 테스트 프레임워크이다. Smalltalk에서 처음 적용되어 SUnit이라는 이름이었으며, Java용 JUnit, C++용 CppUnit 등으로 발전하였다."</div>
+      </div>
+      <div class="quiz-input-area">
+        <textarea class="quiz-input" id="qi7" placeholder="도구 이름을 쓰세요"></textarea>
+        <div class="quiz-btns">
+          <button class="btn-check" onclick="checkQuiz(7,['xUnit','XUnit'])">정답 확인</button>
+          <button class="btn-reveal" onclick="revealQuiz(7)">정답 보기</button>
+        </div>
+        <div id="qr7" class="quiz-result"><div class="ans-detail" id="qd7"></div></div>
+      </div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="quiz-item">
+      <div class="quiz-q">
+        <div class="q-num">Q08 · B등급 · 미들웨어</div>
+        <div class="q-txt">미들웨어(Middleware)의 종류 6가지를 쓰시오.</div>
+        <div class="q-hint">💡 힌트: DB, RPC, MOM, TP-Monitor, ORB, WAS</div>
+      </div>
+      <div class="quiz-input-area">
+        <textarea class="quiz-input" id="qi8" placeholder="6가지 미들웨어 종류를 쓰세요"></textarea>
+        <div class="quiz-btns">
+          <button class="btn-check" onclick="checkQuiz(8,['DB','RPC','MOM','TP-Monitor','ORB','WAS'])">정답 확인</button>
+          <button class="btn-reveal" onclick="revealQuiz(8)">정답 보기</button>
+        </div>
+        <div id="qr8" class="quiz-result"><div class="ans-detail" id="qd8"></div></div>
+      </div>
+    </div>
+
+    <!-- Q9 -->
+    <div class="quiz-item">
+      <div class="quiz-q">
+        <div class="q-num">Q09 · B등급 · 미들웨어 종류</div>
+        <div class="q-txt">다음 설명에 해당하는 미들웨어의 종류를 쓰시오.<br><br>"메시지 기반의 비동기형 메시지를 전달하는 미들웨어로, 온라인 업무보다는 이기종 분산 데이터 시스템의 데이터 동기화를 위해 많이 사용된다."</div>
+      </div>
+      <div class="quiz-input-area">
+        <textarea class="quiz-input" id="qi9" placeholder="미들웨어 종류를 쓰세요"></textarea>
+        <div class="quiz-btns">
+          <button class="btn-check" onclick="checkQuiz(9,['MOM','Message Oriented Middleware','메시지 지향'])">정답 확인</button>
+          <button class="btn-reveal" onclick="revealQuiz(9)">정답 보기</button>
+        </div>
+        <div id="qr9" class="quiz-result"><div class="ans-detail" id="qd9"></div></div>
+      </div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="quiz-item">
+      <div class="quiz-q">
+        <div class="q-num">Q10 · B등급 · 요구사항 검토</div>
+        <div class="q-txt">요구사항 검토(Requirements Review)의 방법 3가지를 쓰고, 각각에 대해 간략히 설명하시오.</div>
+      </div>
+      <div class="quiz-input-area">
+        <textarea class="quiz-input" id="qi10" placeholder="3가지 방법을 쓰고 설명하세요"></textarea>
+        <div class="quiz-btns">
+          <button class="btn-check" onclick="checkQuiz(10,['동료검토','워크스루','인스펙션'])">정답 확인</button>
+          <button class="btn-reveal" onclick="revealQuiz(10)">정답 보기</button>
+        </div>
+        <div id="qr10" class="quiz-result"><div class="ans-detail" id="qd10"></div></div>
+      </div>
+    </div>
+
+    <!-- Q11 -->
+    <div class="quiz-item">
+      <div class="quiz-q">
+        <div class="q-num">Q11 · A등급 · EAI 구축 유형</div>
+        <div class="q-txt">다음 설명에 해당하는 EAI 구축 유형을 쓰시오.<br><br>"단일 허브 시스템을 통해 데이터를 전송하는 중앙 집중형 방식으로, 확장 및 유지 보수가 용이하나 허브 장애 발생 시 시스템 전체에 영향을 미친다."</div>
+      </div>
+      <div class="quiz-input-area">
+        <textarea class="quiz-input" id="qi11" placeholder="EAI 구축 유형을 쓰세요"></textarea>
+        <div class="quiz-btns">
+          <button class="btn-check" onclick="checkQuiz(11,['Hub & Spoke','Hub&Spoke','허브 앤 스포크','Hub and Spoke'])">정답 확인</button>
+          <button class="btn-reveal" onclick="revealQuiz(11)">정답 보기</button>
+        </div>
+        <div id="qr11" class="quiz-result"><div class="ans-detail" id="qd11"></div></div>
+      </div>
+    </div>
+
+    <!-- Q12 -->
+    <div class="quiz-item">
+      <div class="quiz-q">
+        <div class="q-num">Q12 · A등급 · 검증 도구</div>
+        <div class="q-txt">다음 설명에 해당하는 인터페이스 검증 도구를 쓰시오.<br><br>"FitNesse의 장점인 협업 기능과 STAF의 장점인 재사용 및 확장성을 통합한 NHN(Naver)의 테스트 자동화 프레임워크"</div>
+      </div>
+      <div class="quiz-input-area">
+        <textarea class="quiz-input" id="qi12" placeholder="도구 이름을 쓰세요"></textarea>
+        <div class="quiz-btns">
+          <button class="btn-check" onclick="checkQuiz(12,['NTAF'])">정답 확인</button>
+          <button class="btn-reveal" onclick="revealQuiz(12)">정답 보기</button>
+        </div>
+        <div id="qr12" class="quiz-result"><div class="ans-detail" id="qd12"></div></div>
+      </div>
+    </div>
+
+    <!-- Q13 -->
+    <div class="quiz-item">
+      <div class="quiz-q">
+        <div class="q-num">Q13 · B등급 · 인터페이스 보안</div>
+        <div class="q-txt">인터페이스 보안 기능이 적용되는 3가지 영역을 쓰시오.</div>
+      </div>
+      <div class="quiz-input-area">
+        <textarea class="quiz-input" id="qi13" placeholder="3가지 영역을 쓰세요"></textarea>
+        <div class="quiz-btns">
+          <button class="btn-check" onclick="checkQuiz(13,['네트워크','애플리케이션','데이터베이스'])">정답 확인</button>
+          <button class="btn-reveal" onclick="revealQuiz(13)">정답 보기</button>
+        </div>
+        <div id="qr13" class="quiz-result"><div class="ans-detail" id="qd13"></div></div>
+      </div>
+    </div>
+
+    <!-- Q14 -->
+    <div class="quiz-item">
+      <div class="quiz-q">
+        <div class="q-num">Q14 · B등급 · 미들웨어</div>
+        <div class="q-txt">다음 설명에 해당하는 미들웨어의 종류를 쓰시오.<br><br>"사용자의 요구에 따라 변하는 동적인 콘텐츠를 처리하기 위한 미들웨어로, 클라이언트/서버 환경보다는 웹 환경을 구현하기 위한 미들웨어이며, HTTP 세션 처리를 위한 웹 서버 기능뿐 아니라 JAVA, EJB 컴포넌트 기반으로 구현이 가능하다."</div>
+      </div>
+      <div class="quiz-input-area">
+        <textarea class="quiz-input" id="qi14" placeholder="미들웨어 종류를 쓰세요"></textarea>
+        <div class="quiz-btns">
+          <button class="btn-check" onclick="checkQuiz(14,['WAS','Web Application Server'])">정답 확인</button>
+          <button class="btn-reveal" onclick="revealQuiz(14)">정답 보기</button>
+        </div>
+        <div id="qr14" class="quiz-result"><div class="ans-detail" id="qd14"></div></div>
+      </div>
+    </div>
+
+    <!-- Q15 -->
+    <div class="quiz-item">
+      <div class="quiz-q">
+        <div class="q-num">Q15 · A등급 · IPsec 구성 요소</div>
+        <div class="q-txt">IPsec의 구성 요소 2가지와 운용 모드 2가지를 쓰시오.</div>
+      </div>
+      <div class="quiz-input-area">
+        <textarea class="quiz-input" id="qi15" placeholder="구성 요소 2가지와 운용 모드 2가지를 쓰세요"></textarea>
+        <div class="quiz-btns">
+          <button class="btn-check" onclick="checkQuiz(15,['AH','ESP','터널','전송'])">정답 확인</button>
+          <button class="btn-reveal" onclick="revealQuiz(15)">정답 보기</button>
+        </div>
+        <div id="qr15" class="quiz-result"><div class="ans-detail" id="qd15"></div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════ S8: 암기 체크 ════ -->
+<div id="s8" class="section">
+  <div class="card">
+    <div class="sec-title"><span class="sec-icon ic-green">✅</span>5장 핵심 암기 체크리스트</div>
+    <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">클릭하면 체크됩니다. 시험 전 모든 항목에 체크해 보세요!</p>
+
+    <div class="sub-title">🔍 요구사항 검증</div>
+    <ul class="chklist">
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>동료 검토(Peer Review): 작성자가 직접 설명 → 동료들이 결함 발견</span></li>
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>워크스루(Walk Through): 검토 회의 전에 명세서 미리 배포 → 사전 검토 후 짧은 회의</span></li>
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>인스펙션(Inspection): 작성자 제외한 다른 검토 전문가들이 명세서 확인</span></li>
+    </ul>
+
+    <div class="sub-title" style="margin-top:18px;">⚙️ 미들웨어</div>
+    <ul class="chklist">
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>미들웨어 6종: DB / RPC / MOM / TP-Monitor / ORB / WAS</span></li>
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>MOM: 비동기 메시지 전달, 이기종 분산 데이터 동기화</span></li>
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>ORB: CORBA 표준 스펙 구현, 객체 지향 미들웨어</span></li>
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>WAS: 동적 콘텐츠 처리, 웹 환경 구현, JAVA/EJB 기반</span></li>
+    </ul>
+
+    <div class="sub-title" style="margin-top:18px;">🏢 EAI</div>
+    <ul class="chklist">
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>EAI: 기업 내 애플리케이션·플랫폼 간 정보 전달·연계·통합 솔루션</span></li>
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>Point-to-Point: 1:1 연결, 가장 기본 방식, 변경·재사용 어려움</span></li>
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>Hub & Spoke: 중앙 집중형, 확장·유지보수 용이, 허브 장애 → 전체 영향</span></li>
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>Message Bus(ESB): 미들웨어 기반, 대용량 처리 가능</span></li>
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>Bus Hybrid: Hub & Spoke + Message Bus 혼합 방식</span></li>
+    </ul>
+
+    <div class="sub-title" style="margin-top:18px;">📦 JSON·AJAX</div>
+    <ul class="chklist">
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>JSON: 속성·값의 쌍(Attribute-Value Pairs) 형태의 개방형 표준 포맷</span></li>
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>JSON: AJAX에서 XML을 대체하여 사용</span></li>
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>AJAX: 자바스크립트 사용, 비동기 통신, 전체 페이지 새로고침 없이 일부만 업데이트</span></li>
+    </ul>
+
+    <div class="sub-title" style="margin-top:18px;">🔒 인터페이스 보안</div>
+    <ul class="chklist">
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>보안 적용 3영역: 네트워크 / 애플리케이션 / 데이터베이스</span></li>
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>IPsec: 네트워크 계층, IP 패킷 단위, 구성 요소(AH·ESP), 운용 모드(터널·전송)</span></li>
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>SSL: TCP/IP 계층과 애플리케이션 계층 사이, 인증·암호화·무결성 보장</span></li>
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>S-HTTP: 애플리케이션 계층, 모든 메시지 암호화</span></li>
+    </ul>
+
+    <div class="sub-title" style="margin-top:18px;">🛠️ 검증 도구</div>
+    <ul class="chklist">
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>xUnit: 단위 테스트 자동화, Smalltalk→SUnit 시작, Java→JUnit</span></li>
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>STAF: 크로스 플랫폼·분산 환경 테스트, 데몬(Daemon) 방식</span></li>
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>NTAF: NHN(Naver)의 자동화 프레임워크 (FitNesse 협업 + STAF 재사용)</span></li>
+      <li onclick="toggleChk(this)"><div class="chk-box"></div><span>Selenium: 다양한 브라우저·개발 언어 지원 웹 테스트</span></li>
+    </ul>
+  </div>
+</div>
+
+</main>
+
+<script>
+  /* ── 섹션 전환 ── */
+  function show(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.toc-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function toggleChk(li) { li.classList.toggle('done'); }
+
+  /* ── 정답 데이터 ── */
+  const answers = {
+    1: {
+      answer: 'EAI(Enterprise Application Integration)는 기업 내 각종 애플리케이션 및 플랫폼 간의 정보 전달, 연계, 통합 등 상호 연동이 가능하게 해주는 솔루션이다.',
+      detail: '• 기업 내 <strong>비즈니스 간 통합 및 연계성</strong>을 증대시켜 효율적인 운영을 지원<br>• 구축 유형: Point-to-Point / Hub & Spoke / Message Bus(ESB) / Bus Hybrid'
+    },
+    2: {
+      answer: '① Point-to-Point ② Hub & Spoke ③ Message Bus(ESB 방식) ④ Bus Hybrid',
+      detail: '• <strong>Point-to-Point</strong>: 1:1 연결, 변경·재사용 어려움<br>• <strong>Hub & Spoke</strong>: 중앙 집중형, 허브 장애 → 전체 영향<br>• <strong>Message Bus</strong>: ESB 방식, 대용량 처리 가능<br>• <strong>Bus Hybrid</strong>: Hub & Spoke + Message Bus 혼합'
+    },
+    3: {
+      answer: 'JSON(JavaScript Object Notation)은 웹과 컴퓨터 프로그램에서 용량이 적은 데이터를 교환하기 위해 데이터 객체를 속성·값의 쌍(Attribute-Value Pairs) 형태로 표현하는 개방형 표준 포맷이다. 비동기 처리에 사용되는 AJAX에서 XML을 대체하여 사용된다.',
+      detail: '• <strong>속성·값의 쌍(Attribute-Value Pairs)</strong>이 핵심 키워드<br>• AJAX에서 XML 대체 포맷<br>• 용량이 가볍고 가독성이 좋음'
+    },
+    4: {
+      answer: 'AJAX는 자바스크립트(JavaScript)를 사용하여 클라이언트와 서버 간에 XML 데이터를 주고 받는 비동기(Asynchronous) 통신 기술이다. 전체 페이지를 새로 고치지 않고도 웹 페이지 일부 영역만을 업데이트할 수 있다.',
+      detail: '• <strong>비동기(Asynchronous)</strong> 통신이 핵심<br>• <strong>전체 페이지 새로고침 없이 일부만 업데이트</strong>가 가장 중요한 특징<br>• JSON으로 XML 대체 → AJAX+JSON 조합이 현재 표준'
+    },
+    5: {
+      answer: 'IPsec (IP Security)',
+      detail: '• <strong>IPsec</strong>: 네트워크 계층에서 동작<br>• 구성 요소: <strong>AH(Authentication Header), ESP(Encapsulating Security Payload)</strong><br>• 운용 모드: <strong>터널 모드(Tunnel Mode), 전송 모드(Transport Mode)</strong><br>• 양방향 암호화(암호화·복호화 모두 가능)'
+    },
+    6: {
+      answer: 'SSL은 TCP/IP 계층과 애플리케이션 계층 사이에서 동작한다.',
+      detail: '• <strong>SSL 계층 위치</strong>: TCP/IP 계층 ↔ 애플리케이션 계층 사이<br>• 인증, 암호화, 무결성 보장<br>• 현재는 TLS(Transport Layer Security)로 발전<br>• cf) IPsec = 네트워크 계층 / S-HTTP = 애플리케이션 계층'
+    },
+    7: {
+      answer: 'xUnit',
+      detail: '• <strong>xUnit</strong>: 단위 테스트 자동화 프레임워크<br>• 최초: Smalltalk → <strong>SUnit</strong><br>• Java → <strong>JUnit</strong> / C++ → <strong>CppUnit</strong> / .NET → <strong>NUnit</strong><br>• "Unit"이 공통 → x<strong>Unit</strong>'
+    },
+    8: {
+      answer: 'DB, RPC, MOM, TP-Monitor, ORB, WAS',
+      detail: '• <strong>DB</strong>: 원격 DB 연결 (2-Tier)<br>• <strong>RPC</strong>: 원격 프로시저를 로컬처럼 호출<br>• <strong>MOM</strong>: 비동기 메시지 전달<br>• <strong>TP-Monitor</strong>: 온라인 트랜잭션 처리·감시<br>• <strong>ORB</strong>: CORBA, 객체 지향<br>• <strong>WAS</strong>: 동적 콘텐츠 처리'
+    },
+    9: {
+      answer: 'MOM (Message Oriented Middleware, 메시지 지향 미들웨어)',
+      detail: '• <strong>MOM</strong>의 핵심 특징: <strong>비동기형 메시지 전달</strong><br>• 이기종 분산 데이터 시스템의 <strong>데이터 동기화</strong>에 많이 사용<br>• 온라인 실시간 업무보다는 배치성·동기화 작업에 적합'
+    },
+    10: {
+      answer: '① 동료 검토(Peer Review): 작성자가 직접 명세서 내용을 설명하고 동료들이 이를 들으면서 결함 발견\n② 워크스루(Walk Through): 검토 회의 전에 명세서를 미리 배포·사전 검토 후 짧은 검토 회의를 통해 결함 발견\n③ 인스펙션(Inspection): 작성자를 제외한 다른 검토 전문가들이 명세서를 확인하면서 결함 발견',
+      detail: '• 핵심 구분: <strong>작성자 참여 여부</strong>와 <strong>사전 배포 여부</strong><br>• 동료 검토: 작성자 설명 O / 워크스루: 사전 배포 후 회의 / 인스펙션: 작성자 제외'
+    },
+    11: {
+      answer: 'Hub & Spoke',
+      detail: '• <strong>Hub & Spoke</strong>: 단일 허브(Hub) 시스템을 통한 중앙 집중형<br>• 장점: 확장 및 유지 보수 용이<br>• 단점: <strong>허브 장애 → 시스템 전체에 영향</strong> (단일 장애점 문제)'
+    },
+    12: {
+      answer: 'NTAF',
+      detail: '• <strong>NTAF</strong> = FitNesse(협업 기능) + STAF(재사용·확장성) 통합<br>• <strong>NHN(Naver)</strong>이 개발한 테스트 자동화 프레임워크<br>• 두 프레임워크의 장점만 결합'
+    },
+    13: {
+      answer: '① 네트워크 영역 ② 애플리케이션 영역 ③ 데이터베이스 영역',
+      detail: '• <strong>네트워크</strong>: IPSec, SSL, S-HTTP 등으로 암호화<br>• <strong>애플리케이션</strong>: 개발 보안 가이드 적용, 코드 취약점 보완<br>• <strong>데이터베이스</strong>: 접근 권한, 프로시저·트리거 취약점 보안 적용'
+    },
+    14: {
+      answer: 'WAS (Web Application Server)',
+      detail: '• <strong>WAS</strong>의 핵심 특징: <strong>동적 콘텐츠 처리</strong>, 웹 환경 구현<br>• HTTP 세션 처리를 위한 웹 서버 기능 포함<br>• JAVA, EJB 컴포넌트 기반으로 구현'
+    },
+    15: {
+      answer: '구성 요소: AH(Authentication Header), ESP(Encapsulating Security Payload)\n운용 모드: 터널 모드(Tunnel Mode), 전송 모드(Transport Mode)',
+      detail: '• IPsec <strong>구성 요소</strong>: <strong>AH</strong>(인증 헤더) / <strong>ESP</strong>(캡슐화 보안 페이로드)<br>• IPsec <strong>운용 모드</strong>: <strong>터널 모드</strong>(IP 패킷 전체 암호화) / <strong>전송 모드</strong>(페이로드만 암호화)'
+    }
+  };
+
+  function checkQuiz(num, keywords) {
+    const input = document.getElementById('qi' + num).value.trim();
+    const resultEl = document.getElementById('qr' + num);
+    const detailEl = document.getElementById('qd' + num);
+    if (!input) { alert('답을 먼저 입력해 주세요!'); return; }
+    const matched = keywords.filter(kw => input.includes(kw));
+    const score = matched.length;
+    const total = keywords.length;
+    resultEl.style.display = 'block';
+    if (score >= Math.ceil(total * 0.7)) {
+      resultEl.className = 'quiz-result correct';
+      detailEl.innerHTML = `✅ <strong>정답입니다!</strong> (핵심 키워드 ${score}/${total}개 포함)<br><br><strong>모범 답안:</strong><br>${answers[num].answer}<br><br>${answers[num].detail}`;
+    } else {
+      resultEl.className = 'quiz-result incorrect';
+      detailEl.innerHTML = `❌ <strong>다시 확인해 보세요.</strong> (핵심 키워드 ${score}/${total}개 포함)<br><br><strong>모범 답안:</strong><br>${answers[num].answer}<br><br>${answers[num].detail}`;
+    }
+  }
+
+  function revealQuiz(num) {
+    const resultEl = document.getElementById('qr' + num);
+    const detailEl = document.getElementById('qd' + num);
+    resultEl.style.display = 'block';
+    resultEl.className = 'quiz-result revealed';
+    detailEl.innerHTML = `📖 <strong>정답 공개</strong><br><br><strong>모범 답안:</strong><br>${answers[num].answer}<br><br>${answers[num].detail}`;
+  }
+</script>
+
+</body>
+</html>

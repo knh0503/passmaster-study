@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>9장 소프트웨어 개발 보안 구축 - 핵심정리</title>
+<style>
+  :root {
+    --primary: #b45309;
+    --primary-light: #fef3c7;
+    --primary-dark: #92400e;
+    --accent: #f59e0b;
+    --bg: #fffbeb;
+    --card: #ffffff;
+    --text: #1a1a0a;
+    --muted: #6b7280;
+    --border: #fcd34d;
+    --correct: #16a34a;
+    --wrong: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', 'Malgun Gothic', sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  .toc { position: sticky; top: 0; z-index: 100; background: var(--primary); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 6px; box-shadow: 0 2px 8px rgba(180,83,9,0.3); }
+  .toc-btn { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; padding: 4px 12px; font-size: 0.78rem; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+  .toc-btn:hover { background: rgba(255,255,255,0.35); }
+  .hero { background: linear-gradient(135deg, var(--primary-dark) 0%, var(--accent) 100%); color: white; text-align: center; padding: 40px 20px 30px; }
+  .hero h1 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+  .hero p { opacity: 0.9; font-size: 1rem; }
+  .badge-row { display: flex; justify-content: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .badge { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4); border-radius: 20px; padding: 4px 14px; font-size: 0.82rem; }
+  .section { max-width: 960px; margin: 0 auto; padding: 32px 16px 10px; }
+  .section-title { font-size: 1.4rem; font-weight: 700; color: var(--primary-dark); border-left: 5px solid var(--primary); padding-left: 14px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .grade-a { background: #dc2626; color: white; font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; font-weight: 700; }
+  .grade-b { background: #d97706; color: white; font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; font-weight: 700; }
+  .concept { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .concept h3 { color: var(--primary-dark); font-size: 1.05rem; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .concept p, .concept li { font-size: 0.92rem; color: #374151; margin-bottom: 5px; }
+  .concept ul, .concept ol { padding-left: 18px; }
+  .keyword { background: var(--primary-light); color: var(--primary-dark); font-weight: 700; padding: 1px 6px; border-radius: 4px; }
+  .tbl { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.88rem; }
+  .tbl th { background: var(--primary); color: white; padding: 9px 12px; text-align: center; }
+  .tbl td { border: 1px solid var(--border); padding: 8px 12px; }
+  .tbl tr:nth-child(even) td { background: var(--bg); }
+  .tbl td:first-child { font-weight: 600; color: var(--primary-dark); }
+
+  /* CRYPTO GRID */
+  .crypto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+  .crypto-card { background: var(--card); border: 2px solid var(--border); border-radius: 10px; padding: 14px; }
+  .crypto-card h4 { color: var(--primary-dark); font-size: 0.95rem; margin-bottom: 8px; }
+  .crypto-card p, .crypto-card li { font-size: 0.84rem; color: #4b5563; }
+  .crypto-card ul { padding-left: 16px; }
+
+  /* ATTACK GRID */
+  .attack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 14px 0; }
+  .attack-card { background: #fff; border: 1px solid #fcd34d; border-left: 4px solid #dc2626; border-radius: 8px; padding: 12px 14px; }
+  .attack-card h4 { color: #dc2626; font-size: 0.9rem; font-weight: 700; margin-bottom: 6px; }
+  .attack-card p { font-size: 0.82rem; color: #374151; }
+
+  /* AUTH TABLE */
+  .auth-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 12px 0; }
+  .auth-item { background: var(--primary-light); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+  .auth-item h4 { color: var(--primary-dark); font-size: 0.88rem; margin-bottom: 4px; }
+  .auth-item p { font-size: 0.8rem; color: #4b5563; }
+
+  /* QUIZ */
+  .quiz-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .quiz-num { display: inline-block; background: var(--primary); color: white; border-radius: 50%; width: 28px; height: 28px; line-height: 28px; text-align: center; font-weight: 700; font-size: 0.85rem; margin-right: 8px; }
+  .quiz-q { font-size: 0.95rem; font-weight: 600; margin-bottom: 12px; }
+  .quiz-wrap textarea { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 0.9rem; font-family: inherit; resize: vertical; min-height: 70px; }
+  .quiz-wrap textarea:focus { outline: none; border-color: var(--primary); }
+  .btn-row { display: flex; gap: 10px; margin-top: 10px; }
+  .btn-check { background: var(--primary); color: white; border: none; border-radius: 8px; padding: 8px 20px; font-size: 0.88rem; cursor: pointer; font-weight: 600; }
+  .btn-reveal { background: #6b7280; color: white; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.88rem; cursor: pointer; }
+  .result { margin-top: 12px; padding: 12px 16px; border-radius: 8px; font-size: 0.88rem; display: none; }
+  .result.correct { background: #dcfce7; border: 1px solid #16a34a; color: #15803d; }
+  .result.wrong { background: #fee2e2; border: 1px solid #dc2626; color: #b91c1c; }
+  .answer-box { margin-top: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; font-size: 0.88rem; display: none; }
+  .answer-box .ans-title { font-weight: 700; color: var(--primary-dark); margin-bottom: 6px; }
+  .answer-box .ans-exp { color: #374151; margin-top: 6px; font-size: 0.85rem; }
+  .chklist { list-style: none; padding: 0; }
+  .chklist li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; margin-bottom: 4px; border: 1px solid transparent; transition: all 0.2s; }
+  .chklist li:hover { background: var(--primary-light); }
+  .chklist li.done { background: var(--primary-light); border-color: var(--primary); text-decoration: line-through; color: var(--muted); }
+  .chk-icon { font-size: 1.2rem; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<nav class="toc">
+  <button class="toc-btn" onclick="show('s1')">🛡️ 보안 3대 요소</button>
+  <button class="toc-btn" onclick="show('s2')">🔐 암호화 기법</button>
+  <button class="toc-btn" onclick="show('s3')">🔑 해시·인증·VPN</button>
+  <button class="toc-btn" onclick="show('s4')">🌐 네트워크 보안</button>
+  <button class="toc-btn" onclick="show('s5')">🦠 악성 소프트웨어</button>
+  <button class="toc-btn" onclick="show('s6')">📋 기타 보안 용어</button>
+  <button class="toc-btn" onclick="show('s7')">📝 기출 문제</button>
+  <button class="toc-btn" onclick="show('s8')">✅ 암기 체크</button>
+</nav>
+
+<div class="hero">
+  <h1>9장 소프트웨어 개발 보안 구축</h1>
+  <p>정보처리기사 실기 핵심 요약 | A·B 등급 위주</p>
+  <div class="badge-row">
+    <span class="badge">🔐 암호화 알고리즘</span>
+    <span class="badge">🌐 네트워크 공격</span>
+    <span class="badge">🦠 악성코드</span>
+    <span class="badge">🛡️ 보안 솔루션</span>
+  </div>
+</div>
+
+<!-- S1: 보안 3대 요소 -->
+<div class="section" id="s1">
+  <div class="section-title">🛡️ 소프트웨어 개발 보안 요소 <span class="grade-a">A</span></div>
+
+  <div class="concept">
+    <h3>175 소프트웨어 개발 보안의 3대 요소</h3>
+    <table class="tbl">
+      <tr><th>요소</th><th>설명</th></tr>
+      <tr><td>기밀성<br>(Confidentiality)</td><td>인가된 사용자에게만 접근 허용. 전송 중 노출되어도 읽을 수 없음</td></tr>
+      <tr><td>무결성<br>(Integrity)</td><td>인가된 사용자만 수정 가능</td></tr>
+      <tr><td>가용성<br>(Availability)</td><td>인가받은 사용자는 언제든 정보·자원 사용 가능</td></tr>
+    </table>
+    <table class="tbl">
+      <tr><th>추가 요소</th><th>설명</th></tr>
+      <tr><td>인증(Authentication)</td><td>시스템 내 정보와 자원 사용 시 합법적 사용자인지 확인 (패스워드, 인증용 카드, 지문 검사 등)</td></tr>
+      <tr><td>부인 방지(NonRepudiation)</td><td>데이터 송·수신 사실을 부인할 수 없도록 송·수신 증거 제공</td></tr>
+    </table>
+  </div>
+
+  <div class="concept">
+    <h3>176 SQL 삽입 (SQL Injection) <span class="grade-a">A</span></h3>
+    <ul>
+      <li>웹 응용 프로그램에 <span class="keyword">SQL을 삽입</span>하여 내부 DB의 데이터를 유출·변조하고 관리자 인증을 우회하는 보안 약점</li>
+      <li>예방: 동적 쿼리 입력 데이터에 예약어 및 특수문자가 입력되지 않도록 <strong>필터링</strong> 설정</li>
+    </ul>
+  </div>
+</div>
+
+<!-- S2: 암호화 기법 -->
+<div class="section" id="s2">
+  <div class="section-title">🔐 암호화 기법 <span class="grade-a">A</span></div>
+
+  <div class="crypto-grid">
+    <div class="crypto-card">
+      <h4>🔒 179 개인키(대칭키) 암호화 <span class="grade-a">A</span></h4>
+      <p><strong>동일한 키</strong>로 암·복호화 하는 기법</p>
+      <p>= 대칭 암호 기법 = 단일키 암호화</p>
+      <ul>
+        <li>암·복호화 속도 빠름</li>
+        <li>관리할 키의 수가 많음</li>
+        <li><strong>스트림 암호화</strong>: LFSR, RC4, TKIP</li>
+        <li><strong>블록 암호화</strong>: <span class="keyword">DES, SEED, AES, ARIA, IDEA, Skipjack</span></li>
+      </ul>
+    </div>
+    <div class="crypto-card">
+      <h4>🔑 공개키(비대칭키) 암호화</h4>
+      <p><strong>다른 키</strong>로 암·복호화 하는 기법</p>
+      <ul>
+        <li>암호화: 공개키 / 복호화: 개인키</li>
+        <li>대표: <span class="keyword">RSA</span> (1978년 MIT)</li>
+        <li>큰 숫자를 소인수분해 하기 어렵다는 것에 기반</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="concept">
+    <h3>주요 암호화 알고리즘</h3>
+    <table class="tbl">
+      <tr><th>알고리즘</th><th>구분</th><th>특징</th></tr>
+      <tr><td>DES (182)</td><td>개인키/블록</td><td>1975년 미국 NBS 발표. 블록 64비트, 키 56비트, 16라운드. 3DES = DES 3번 적용</td></tr>
+      <tr><td>AES (183)</td><td>개인키/블록</td><td>2001년 미국 NIST 발표. DES의 한계 보완. 블록 128비트, 키 길이 128/192/256비트</td></tr>
+      <tr><td>IDEA (180)</td><td>개인키/블록</td><td>1990년 스위스 개발. 블록 64비트, 키 128비트</td></tr>
+      <tr><td>Skipjack (181)</td><td>개인키/블록</td><td>NSA 개발. 클리퍼 칩(IC 칩) 내장. 블록 64비트, 키 80비트</td></tr>
+      <tr><td>TKIP (185)</td><td>개인키</td><td>WEP 취약성 보완한 데이터 보안 프로토콜. 키 128비트</td></tr>
+      <tr><td>RSA (184)</td><td>공개키</td><td>1978년 MIT. Rivest·Shamir·Adleman 개발. 소인수분해 기반</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- S3: 해시·인증·VPN -->
+<div class="section" id="s3">
+  <div class="section-title">🔑 해시·인증·보안 솔루션 <span class="grade-a">A</span></div>
+
+  <div class="concept">
+    <h3>186 해시(Hash) <span class="grade-a">A</span></h3>
+    <ul>
+      <li>임의의 길이의 입력 데이터나 메시지를 <span class="keyword">고정된 길이의 값이나 키</span>로 변환</li>
+      <li>해시 함수 = 해시값 또는 해시키</li>
+      <li>종류: <span class="keyword">SHA 시리즈, HAVAL, MD4, MD5, N-NASH, SNEFRU</span></li>
+      <li><strong>MD5 (187)</strong>: 1991년 R.Rivest 개발. MD4 대체. 블록 512비트, 키 128비트</li>
+    </ul>
+  </div>
+
+  <div class="concept">
+    <h3>188 인증(Authentication) <span class="grade-b">B</span></h3>
+    <div class="auth-row">
+      <div class="auth-item"><h4>지식 기반 인증</h4><p>고정된 패스워드, 패스프레이즈, i-Pin</p></div>
+      <div class="auth-item"><h4>소유 기반 인증</h4><p>신분증, 메모리 카드, 스마트 카드, OTP</p></div>
+      <div class="auth-item"><h4>생체 기반 인증</h4><p>지문, 홍채/망막, 얼굴, 음성, 정맥</p></div>
+      <div class="auth-item"><h4>위치 기반 인증</h4><p>GPS, IP, 콜백</p></div>
+      <div class="auth-item"><h4>행위 기반 인증</h4><p>서명, 동작</p></div>
+    </div>
+  </div>
+
+  <div class="concept">
+    <h3>보안 솔루션</h3>
+    <table class="tbl">
+      <tr><th>솔루션</th><th>번호</th><th>설명</th></tr>
+      <tr><td>OAuth (189)</td><td>A</td><td>인터넷 애플리케이션에서 사용자 인증 방법. 공개 API로 구현. 비밀번호 제공 없이 접근 권한 부여. 2010년 IETF 표준</td></tr>
+      <tr><td>VPN (190)</td><td>A</td><td>가상 사설 통신망. 공중 네트워크와 암호화 기술로 전용 회선처럼 사용하는 보안 솔루션<br>SSL VPN: PC에 VPN Client 설치, SSL 프로토콜 사용<br>IPSec VPN: 각 네트워크 서로 연결, IPSec 프로토콜 사용</td></tr>
+      <tr><td>SIEM (191)</td><td>A</td><td>다양한 장비에서 발생하는 <strong>로그 및 보안 이벤트를 통합하여 관리</strong>하는 빅 데이터 기반 보안 솔루션</td></tr>
+      <tr><td>SSH (192)</td><td>A</td><td>Secure Shell. 다른 컴퓨터에 <strong>원격으로 접속</strong>하는 보안 프로토콜. 기본 22번 포트. 데이터 암호화 + 강력한 인증</td></tr>
+      <tr><td>AAA = 3A (193)</td><td>A</td><td><strong>인증(Authentication)</strong> + <strong>인가(Authorization)</strong> + <strong>과금(Accounting)</strong>을 기반으로 사용자 접근 관리</td></tr>
+      <tr><td>ISMS (194)</td><td>A</td><td>정보보호 관리 체계(Information Security Management System). 정보 자산을 안전하게 보호하기 위한 보호 결차와 대책. KISA에서 운영</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- S4: 네트워크 공격 -->
+<div class="section" id="s4">
+  <div class="section-title">🌐 네트워크 보안 공격 <span class="grade-a">A</span></div>
+
+  <div class="attack-grid">
+    <div class="attack-card">
+      <h4>🌊 195 SYN Flooding</h4>
+      <p>TCP 3-way handshake 과정을 의도적으로 중단시켜 서버를 대기 상태로 만들어 정상 서비스 불가 → <strong>서비스 거부 공격(DoS)</strong></p>
+    </div>
+    <div class="attack-card">
+      <h4>📡 196 SMURFING</h4>
+      <p>IP나 ICMP 특성을 악용하여 목표 사이트에 집중적으로 보냄으로써 <strong>네트워크 불능</strong> 상태로 만드는 공격</p>
+    </div>
+    <div class="attack-card">
+      <h4>🎭 197 LAND Attack</h4>
+      <p>송신 IP와 수신 IP를 <strong>모두 공격 대상 IP</strong>로 설정하여 전송 → 자신에게 무한 응답</p>
+    </div>
+    <div class="attack-card">
+      <h4>🕵️ 199 세션 하이재킹</h4>
+      <p>상호 인증 과정을 거친 후 접속된 <strong>서버와 클라이언트의 세션 정보를 가로채는</strong> 공격. TCP 3-Way-Handshake에 끼어들어 시퀀스 번호를 가로챔</p>
+    </div>
+    <div class="attack-card">
+      <h4>📮 200 ARP 스푸핑</h4>
+      <p>ARP 취약점을 이용하여 자신의 <strong>MAC 주소를 공격 대상의 MAC 주소처럼</strong> 변조하여 패킷을 가로채거나 방해</p>
+    </div>
+    <div class="attack-card">
+      <h4>👂 204 스니핑</h4>
+      <p>네트워크 중간에서 남의 <strong>패킷 정보를 도청</strong>하는 해킹 유형. 수동적 공격</p>
+    </div>
+    <div class="attack-card">
+      <h4>🎣 205 워터링 홀</h4>
+      <p>목표 대상이 자주 방문하는 <strong>웹 사이트를 사전에 감염</strong>시켜 방문 시 악성 코드에 감염되게 하는 웹 기반 공격</p>
+    </div>
+    <div class="attack-card">
+      <h4>🧪 201 사회 공학</h4>
+      <p>인간 상호 작용의 <strong>신뢰를 바탕</strong>으로 사람들을 속여 정상 보안 절차를 깨트리는 비기술적 침입 수단</p>
+    </div>
+  </div>
+</div>
+
+<!-- S5: 악성 소프트웨어 -->
+<div class="section" id="s5">
+  <div class="section-title">🦠 악성 소프트웨어 <span class="grade-a">A</span> <span class="grade-b">B</span></div>
+
+  <div class="concept">
+    <h3>198 스케어웨어 (Scareware) <span class="grade-a">A</span></h3>
+    <p>바이러스에 감염됐다는 <strong>거짓 경고 메시지</strong>를 보내 불안감을 조성 후 불필요한 소프트웨어 구매를 유도하는 악성 소프트웨어</p>
+  </div>
+
+  <div class="concept">
+    <h3>207 랜섬웨어 (Ransomware) <span class="grade-b">B</span></h3>
+    <p>인터넷 사용자의 컴퓨터에 잠입해 내부 문서나 파일 등을 <strong>암호화하여 열지 못하게</strong> 하고, 해독 프로그램의 전달을 조건으로 <strong>금전을 요구</strong></p>
+  </div>
+
+  <div class="concept">
+    <h3>202 다크 데이터 (Dark Data) <span class="grade-a">A</span></h3>
+    <p>특정 목적으로 수집하였으나 <span class="keyword">활용되지 않고 저장만 되어 있는 대량의 데이터</span></p>
+  </div>
+
+  <div class="concept">
+    <h3>203 타이포스쿼팅 (Typosquatting) <span class="grade-a">A</span></h3>
+    <p>인터넷 사용자가 사이트 주소를 잘못 입력하거나 철자를 빠뜨리는 실수를 이용하기 위해 <strong>유사한 유명 도메인을 미리 등록</strong>하는 것. = URL 하이재킹</p>
+  </div>
+</div>
+
+<!-- S6: 기타 보안 용어 -->
+<div class="section" id="s6">
+  <div class="section-title">📋 기타 보안 관련 용어 <span class="grade-a">A</span></div>
+
+  <div class="concept">
+    <h3>209~210 주요 보안 용어</h3>
+    <table class="tbl">
+      <tr><th>용어</th><th>설명</th></tr>
+      <tr><td>Rootkit</td><td>침입 후 침입 사실을 숨긴 채 백도어, 트로이목마 설치 등을 제공하는 프로그램 모음</td></tr>
+      <tr><td>APT<br>(지능형 지속 위협)</td><td>다양한 IT 기술로 특정 기업·조직 네트워크에 침투해 활동 거점 마련 후 정보를 수집하는 형태</td></tr>
+      <tr><td>Ping of Death</td><td>Ping 명령 전송 시 패킷 크기를 인터넷 프로토콜 허용 범위 이상으로 전송하는 서비스 거부 공격</td></tr>
+      <tr><td>QShing</td><td>QR코드를 통해 악성 앱 다운로드를 유도하거나 악성 프로그램을 설치하도록 하는 금융사기</td></tr>
+      <tr><td>Smishing</td><td>문자 메시지(SMS)를 이용해 사용자의 개인 신용 정보를 빼내는 수법</td></tr>
+      <tr><td>Spear Phishing</td><td>사회 공학의 기법. 특정 대상에게 일반인인 것처럼 지속 발송하여 개인 정보 탈취</td></tr>
+      <tr><td>Zombie PC</td><td>악성코드에 감염되어 다른 프로그램이나 컴퓨터를 조종하도록 만들어진 컴퓨터. C&C 서버 제어</td></tr>
+      <tr><td>제로 데이 공격</td><td>보안 취약점이 발견됐을 때 아직 널리 공표되기 전에 해당 취약점을 통해 이루어지는 공격</td></tr>
+      <tr><td>트로이 목마</td><td>정상 프로그램으로 위장. 해당 프로그램 동작 시 활성화되어 부작용. <strong>자기 복제 능력 없음</strong></td></tr>
+      <tr><td>IDS<br>(침입 탐지 시스템)</td><td>컴퓨터 시스템의 비정상적인 사용, 오용, 남용을 실시간으로 탐지하는 시스템</td></tr>
+      <tr><td>공급망 공격</td><td>소프트웨어 공급망에 침투하여 악성코드를 배포하는 공격 (SW 빌드·배포 과정에 악성코드 삽입)</td></tr>
+      <tr><td>바이러스(Virus)</td><td>컴퓨터 정상 작동 방해. 자기를 복제할 수 있고 다른 프로그램을 감염시킴</td></tr>
+      <tr><td>웜(Worm)</td><td>네트워크를 통해 자신을 복제하여 시스템 부하. 분산 서비스 거부 공격, 버퍼 오버플로 공격 가능</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- S7: 기출 문제 -->
+<div class="section" id="s7">
+  <div class="section-title">📝 기출·예상 문제</div>
+
+  <div class="quiz-wrap">
+    <div class="quiz-q"><span class="quiz-num">1</span>소프트웨어 개발 보안의 3대 요소를 쓰시오.</div>
+    <textarea id="qi1" placeholder="답을 입력하세요..."></textarea>
+    <div class="btn-row">
+      <button class="btn-check" onclick="checkQuiz(1,['기밀성','무결성','가용성'])">채점</button>
+      <button class="btn-reveal" onclick="revealQuiz(1)">정답 보기</button>
+    </div>
+    <div class="result" id="qr1"></div>
+    <div class="answer-box" id="qa1">
+      <div class="ans-title">✅ 정답: 기밀성(Confidentiality), 무결성(Integrity), 가용성(Availability)</div>
+      <div class="ans-exp">• 기밀성: 인가된 사용자에게만 접근 허용<br>• 무결성: 인가된 사용자만 수정 가능<br>• 가용성: 인가받은 사용자는 언제든 사용 가능<br>• 추가: 인증(Authentication), 부인 방지(NonRepudiation)</div>
+    </div>
+  </div>
+
+  <div class="quiz-wrap">
+    <div class="quiz-q"><span class="quiz-num">2</span>개인키(대칭키) 암호화 기법의 블록 암호화 방식 알고리즘 4가지 이상을 쓰시오.</div>
+    <textarea id="qi2" placeholder="답을 입력하세요..."></textarea>
+    <div class="btn-row">
+      <button class="btn-check" onclick="checkQuiz(2,['DES','AES','SEED','ARIA'])">채점</button>
+      <button class="btn-reveal" onclick="revealQuiz(2)">정답 보기</button>
+    </div>
+    <div class="result" id="qr2"></div>
+    <div class="answer-box" id="qa2">
+      <div class="ans-title">✅ 정답: DES, SEED, AES, ARIA, IDEA, Skipjack</div>
+      <div class="ans-exp">• 스트림 암호화: LFSR, RC4, TKIP (평문과 동일한 길이의 스트림 생성)<br>• 블록 암호화: 한 번에 하나의 데이터 블록을 암호화</div>
+    </div>
+  </div>
+
+  <div class="quiz-wrap">
+    <div class="quiz-q"><span class="quiz-num">3</span>AES 암호화 알고리즘에 대해 설명하시오. (발표 연도, 기관, 블록 크기, 키 길이 포함)</div>
+    <textarea id="qi3" placeholder="답을 입력하세요..."></textarea>
+    <div class="btn-row">
+      <button class="btn-check" onclick="checkQuiz(3,['AES','128','NIST','2001'])">채점</button>
+      <button class="btn-reveal" onclick="revealQuiz(3)">정답 보기</button>
+    </div>
+    <div class="result" id="qr3"></div>
+    <div class="answer-box" id="qa3">
+      <div class="ans-title">✅ 정답</div>
+      <div class="ans-exp">AES(Advanced Encryption Standard): 2001년 미국 표준 기술 연구소(NIST)에서 발표한 개인키 암호화 알고리즘. DES의 한계를 느낀 NIST에서 공모 후 발표. 블록 128비트, 키 길이 AES-128/192/256으로 분류</div>
+    </div>
+  </div>
+
+  <div class="quiz-wrap">
+    <div class="quiz-q"><span class="quiz-num">4</span>해시(Hash)의 주요 알고리즘 종류를 3가지 이상 쓰시오.</div>
+    <textarea id="qi4" placeholder="답을 입력하세요..."></textarea>
+    <div class="btn-row">
+      <button class="btn-check" onclick="checkQuiz(4,['SHA','MD5','HAVAL'])">채점</button>
+      <button class="btn-reveal" onclick="revealQuiz(4)">정답 보기</button>
+    </div>
+    <div class="result" id="qr4"></div>
+    <div class="answer-box" id="qa4">
+      <div class="ans-title">✅ 정답: SHA 시리즈, HAVAL, MD4, MD5, N-NASH, SNEFRU</div>
+      <div class="ans-exp">해시(Hash): 임의의 길이 입력 데이터를 고정된 길이의 값(키)으로 변환. MD5는 1991년 R.Rivest가 MD4를 대체하기 위해 고안, 블록 512비트, 키 128비트</div>
+    </div>
+  </div>
+
+  <div class="quiz-wrap">
+    <div class="quiz-q"><span class="quiz-num">5</span>AAA(3A)의 세 가지 기능을 쓰고 각각을 설명하시오.</div>
+    <textarea id="qi5" placeholder="답을 입력하세요..."></textarea>
+    <div class="btn-row">
+      <button class="btn-check" onclick="checkQuiz(5,['인증','인가','과금'])">채점</button>
+      <button class="btn-reveal" onclick="revealQuiz(5)">정답 보기</button>
+    </div>
+    <div class="result" id="qr5"></div>
+    <div class="answer-box" id="qa5">
+      <div class="ans-title">✅ 정답: 인증(Authentication), 인가(Authorization), 과금(Accounting)</div>
+      <div class="ans-exp">• 인증(Authentication): 접근하는 사용자의 신원을 검증하는 기능<br>• 인가(Authorization): 신원이 검증된 사용자에게 특정된 권한과 서비스를 허용하는 기능<br>• 과금(Accounting): 사용자가 어떤 종류의 서비스를 이용했고 얼마만큼의 자원을 사용했는지 기록·보관하는 기능</div>
+    </div>
+  </div>
+
+  <div class="quiz-wrap">
+    <div class="quiz-q"><span class="quiz-num">6</span>TCP SYN Flooding 공격의 원리를 3-way handshake와 관련하여 설명하시오.</div>
+    <textarea id="qi6" placeholder="답을 입력하세요..."></textarea>
+    <div class="btn-row">
+      <button class="btn-check" onclick="checkQuiz(6,['3-way','SYN','대기','서비스'])">채점</button>
+      <button class="btn-reveal" onclick="revealQuiz(6)">정답 보기</button>
+    </div>
+    <div class="result" id="qr6"></div>
+    <div class="answer-box" id="qa6">
+      <div class="ans-title">✅ 정답</div>
+      <div class="ans-exp">TCP는 신뢰성 있는 전송을 위해 3-way handshake 수행. SYN Flooding은 공격자가 가상의 클라이언트로 위장하여 3-way handshake 과정을 의도적으로 중단시킴으로써 공격 대상인 서버가 대기 상태에 놓여 정상적인 서비스를 수행하지 못하게 하는 공격 방법</div>
+    </div>
+  </div>
+
+  <div class="quiz-wrap">
+    <div class="quiz-q"><span class="quiz-num">7</span>세션 하이재킹과 ARP 스푸핑을 각각 설명하시오.</div>
+    <textarea id="qi7" placeholder="답을 입력하세요..."></textarea>
+    <div class="btn-row">
+      <button class="btn-check" onclick="checkQuiz(7,['세션','ARP','MAC','가로채'])">채점</button>
+      <button class="btn-reveal" onclick="revealQuiz(7)">정답 보기</button>
+    </div>
+    <div class="result" id="qr7"></div>
+    <div class="answer-box" id="qa7">
+      <div class="ans-title">✅ 정답</div>
+      <div class="ans-exp">• 세션 하이재킹: 상호 인증 과정을 거친 후 접속된 서버와 클라이언트 간의 세션 정보를 가로채는 공격 기법<br>• ARP 스푸핑: ARP의 취약점을 이용하여 자신의 MAC 주소를 공격 대상의 MAC 주소처럼 변조하여 패킷을 가로채거나 방해하는 기법</div>
+    </div>
+  </div>
+
+  <div class="quiz-wrap">
+    <div class="quiz-q"><span class="quiz-num">8</span>SIEM에 대해 설명하시오.</div>
+    <textarea id="qi8" placeholder="답을 입력하세요..."></textarea>
+    <div class="btn-row">
+      <button class="btn-check" onclick="checkQuiz(8,['SIEM','로그','보안','이벤트'])">채점</button>
+      <button class="btn-reveal" onclick="revealQuiz(8)">정답 보기</button>
+    </div>
+    <div class="result" id="qr8"></div>
+    <div class="answer-box" id="qa8">
+      <div class="ans-title">✅ 정답</div>
+      <div class="ans-exp">SIEM(Security Information and Event Management): 다양한 장비에서 발생하는 로그 및 보안 이벤트를 통합하여 관리하는 빅 데이터 기반의 보안 솔루션. 방화벽, IDS, IPS, 웹 방화벽, VPN 등에서 발생하는 로그와 보안 이벤트를 통합 관리</div>
+    </div>
+  </div>
+
+  <div class="quiz-wrap">
+    <div class="quiz-q"><span class="quiz-num">9</span>랜섬웨어(Ransomware)와 스케어웨어(Scareware)를 구분하여 설명하시오.</div>
+    <textarea id="qi9" placeholder="답을 입력하세요..."></textarea>
+    <div class="btn-row">
+      <button class="btn-check" onclick="checkQuiz(9,['랜섬웨어','스케어웨어','암호화','거짓'])">채점</button>
+      <button class="btn-reveal" onclick="revealQuiz(9)">정답 보기</button>
+    </div>
+    <div class="result" id="qr9"></div>
+    <div class="answer-box" id="qa9">
+      <div class="ans-title">✅ 정답</div>
+      <div class="ans-exp">• 랜섬웨어: 내부 문서나 파일을 암호화하여 열지 못하게 하고 해독 프로그램 전달을 조건으로 금전 요구<br>• 스케어웨어: 바이러스에 감염됐다는 거짓 경고 메시지로 불안감을 조성 후 불필요한 소프트웨어 구매 유도</div>
+    </div>
+  </div>
+
+  <div class="quiz-wrap">
+    <div class="quiz-q"><span class="quiz-num">10</span>웜(Worm)과 바이러스(Virus)의 차이점을 쓰시오.</div>
+    <textarea id="qi10" placeholder="답을 입력하세요..."></textarea>
+    <div class="btn-row">
+      <button class="btn-check" onclick="checkQuiz(10,['복제','네트워크','감염'])">채점</button>
+      <button class="btn-reveal" onclick="revealQuiz(10)">정답 보기</button>
+    </div>
+    <div class="result" id="qr10"></div>
+    <div class="answer-box" id="qa10">
+      <div class="ans-title">✅ 정답</div>
+      <div class="ans-exp">• 바이러스: 컴퓨터 정상 작동을 방해. 자기를 복제할 수 있고 다른 프로그램을 감염시킴<br>• 웜: 네트워크를 통해 연속적으로 자신을 복제하여 시스템 부하를 높임. 분산 서비스 거부 공격 가능<br>• 트로이 목마는 자기 복제 능력이 없음</div>
+    </div>
+  </div>
+</div>
+
+<!-- S8: 암기 체크 -->
+<div class="section" id="s8">
+  <div class="section-title">✅ 암기 체크리스트</div>
+  <div class="concept">
+    <ul class="chklist">
+      <li onclick="toggleCheck(this)"><span class="chk-icon">☐</span>보안 3대 요소: 기밀성(C) / 무결성(I) / 가용성(A)</li>
+      <li onclick="toggleCheck(this)"><span class="chk-icon">☐</span>개인키 암호화 = 대칭키 = 단일키 (속도 빠름, 키 수 많음)</li>
+      <li onclick="toggleCheck(this)"><span class="chk-icon">☐</span>블록 암호화: DES, SEED, AES, ARIA, IDEA, Skipjack</li>
+      <li onclick="toggleCheck(this)"><span class="chk-icon">☐</span>DES: 블록 64비트, 키 56비트, 16라운드</li>
+      <li onclick="toggleCheck(this)"><span class="chk-icon">☐</span>AES: 2001년 NIST, 블록 128비트, 키 128/192/256비트</li>
+      <li onclick="toggleCheck(this)"><span class="chk-icon">☐</span>RSA: 1978년 MIT, 공개키, 소인수분해 기반</li>
+      <li onclick="toggleCheck(this)"><span class="chk-icon">☐</span>해시 종류: SHA 시리즈, HAVAL, MD4, MD5, N-NASH, SNEFRU</li>
+      <li onclick="toggleCheck(this)"><span class="chk-icon">☐</span>MD5: 블록 512비트, 키 128비트</li>
+      <li onclick="toggleCheck(this)"><span class="chk-icon">☐</span>AAA = 인증(Authentication) + 인가(Authorization) + 과금(Accounting)</li>
+      <li onclick="toggleCheck(this)"><span class="chk-icon">☐</span>SIEM: 로그·보안 이벤트 통합 관리 빅데이터 보안 솔루션</li>
+      <li onclick="toggleCheck(this)"><span class="chk-icon">☐</span>SSH: 원격 접속 보안 프로토콜, 22번 포트</li>
+      <li onclick="toggleCheck(this)"><span class="chk-icon">☐</span>SYN Flooding: 3-way handshake 중단 → 서버 대기 상태</li>
+      <li onclick="toggleCheck(this)"><span class="chk-icon">☐</span>ARP 스푸핑: 자신의 MAC을 공격 대상 MAC처럼 변조</li>
+      <li onclick="toggleCheck(this)"><span class="chk-icon">☐</span>세션 하이재킹: 서버-클라이언트 세션 정보 가로채기</li>
+      <li onclick="toggleCheck(this)"><span class="chk-icon">☐</span>스니핑: 네트워크 패킷 도청 (수동적 공격)</li>
+      <li onclick="toggleCheck(this)"><span class="chk-icon">☐</span>워터링 홀: 목표가 자주 방문하는 사이트 사전 감염</li>
+      <li onclick="toggleCheck(this)"><span class="chk-icon">☐</span>랜섬웨어: 파일 암호화 후 금전 요구</li>
+      <li onclick="toggleCheck(this)"><span class="chk-icon">☐</span>스케어웨어: 거짓 바이러스 경고로 불안 조성, 소프트웨어 구매 유도</li>
+      <li onclick="toggleCheck(this)"><span class="chk-icon">☐</span>트로이 목마: 자기 복제 능력 없음</li>
+      <li onclick="toggleCheck(this)"><span class="chk-icon">☐</span>타이포스쿼팅 = URL 하이재킹 (유사 도메인 미리 등록)</li>
+    </ul>
+  </div>
+  <div style="height:40px"></div>
+</div>
+
+<script>
+function show(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function checkQuiz(num, keywords) {
+  const input = document.getElementById('qi' + num).value.trim();
+  const matched = keywords.filter(kw => input.includes(kw));
+  const score = matched.length; const total = keywords.length;
+  const resultEl = document.getElementById('qr' + num);
+  resultEl.style.display = 'block';
+  if (score >= Math.ceil(total * 0.7)) {
+    resultEl.className = 'result correct';
+    resultEl.innerHTML = '🎉 정답입니다! 핵심 키워드 ' + score + '/' + total + '개 포함';
+  } else {
+    resultEl.className = 'result wrong';
+    resultEl.innerHTML = '❌ 다시 확인해보세요. (' + score + '/' + total + ') 필요: ' + keywords.join(', ');
+  }
+}
+function revealQuiz(num) {
+  const el = document.getElementById('qa' + num);
+  el.style.display = el.style.display === 'none' || el.style.display === '' ? 'block' : 'none';
+}
+function toggleCheck(el) {
+  el.classList.toggle('done');
+  el.querySelector('.chk-icon').textContent = el.classList.contains('done') ? '☑' : '☐';
+}
+</script>
+</body>
+</html>

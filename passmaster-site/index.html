@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PassMaster AI · 정보처리기사 실기 핵심정리</title>
+<style>
+  /* ═══════ RESET & ROOT ═══════ */
+  :root {
+    --primary: #4f46e5;
+    --primary-dark: #3730a3;
+    --primary-light: #818cf8;
+    --primary-soft: #ede9fe;
+    --accent: #06b6d4;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --sidebar-w: 268px;
+    --header-h: 58px;
+    --bg: #f0f4ff;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 4px 24px rgba(79,70,229,0.10);
+    --radius: 14px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 15px; scroll-behavior: smooth; }
+  body {
+    font-family: 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    overflow: hidden;
+    height: 100vh;
+  }
+
+  /* ═══════ TOP HEADER ═══════ */
+  #top-header {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: var(--header-h);
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%);
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 18px; z-index: 1000;
+    box-shadow: 0 2px 16px rgba(79,70,229,0.3);
+  }
+  .logo-wrap { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
+  .logo-icon { width: 34px; height: 34px; background: var(--primary-soft); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .logo-text { color: #fff; font-size: 15px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.2; }
+  .logo-sub  { color: rgba(255,255,255,0.55); font-size: 10px; font-weight: 500; }
+
+  /* Search */
+  .search-wrap {
+    flex: 1; max-width: 480px; margin: 0 auto;
+    position: relative;
+  }
+  #search-input {
+    width: 100%; padding: 9px 16px 9px 40px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    border-radius: 24px;
+    background: rgba(255,255,255,0.12);
+    color: #fff; font-size: 13px;
+    outline: none; transition: all 0.2s;
+    backdrop-filter: blur(4px);
+  }
+  #search-input::placeholder { color: rgba(255,255,255,0.5); }
+  #search-input:focus { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.2); }
+  .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); opacity: 0.6; font-size: 14px; color: #fff; }
+  #search-clear { position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    cursor: pointer; color: rgba(255,255,255,0.6); font-size: 16px; display: none;
+    background: none; border: none; line-height: 1; }
+
+  /* Header right */
+  .hdr-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .btn-menu { display: none; background: rgba(255,255,255,0.15); border: none; color: #fff;
+    border-radius: 8px; width: 36px; height: 36px; cursor: pointer; font-size: 18px;
+    align-items: center; justify-content: center; }
+  .progress-ring { position: relative; width: 38px; height: 38px; flex-shrink: 0; }
+  .progress-ring svg { transform: rotate(-90deg); }
+  .progress-ring .bg { fill: none; stroke: rgba(255,255,255,0.15); stroke-width: 3; }
+  .progress-ring .fg { fill: none; stroke: var(--success); stroke-width: 3;
+    stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100;
+    transition: stroke-dashoffset 0.6s ease; }
+  .progress-num { position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; color: #fff; font-size: 10px; font-weight: 700; }
+
+  /* ═══════ LAYOUT ═══════ */
+  #layout { display: flex; height: calc(100vh - var(--header-h)); margin-top: var(--header-h); }
+
+  /* ═══════ SIDEBAR ═══════ */
+  #sidebar {
+    width: var(--sidebar-w); flex-shrink: 0;
+    background: #fff; border-right: 1.5px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden; transition: transform 0.3s ease;
+    z-index: 100;
+  }
+  .sidebar-inner { flex: 1; overflow-y: auto; padding: 16px 12px 24px; }
+  .sidebar-inner::-webkit-scrollbar { width: 4px; }
+  .sidebar-inner::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .sidebar-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--muted); padding: 8px 8px 6px; margin-top: 4px;
+  }
+
+  .chapter-btn {
+    width: 100%; text-align: left; border: none; background: none; cursor: pointer;
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 10px 10px 8px; border-radius: 10px;
+    transition: all 0.18s; margin-bottom: 2px; position: relative;
+    text-decoration: none; color: var(--text);
+  }
+  .chapter-btn:hover { background: var(--primary-soft); }
+  .chapter-btn.active { background: var(--primary-soft); }
+  .chapter-btn.active .ch-title { color: var(--primary); font-weight: 700; }
+  .chapter-btn.active .ch-num { background: var(--primary); color: #fff; }
+  .ch-num {
+    width: 32px; height: 32px; flex-shrink: 0;
+    background: var(--bg); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: var(--muted);
+    transition: all 0.18s;
+  }
+  .ch-info { flex: 1; min-width: 0; }
+  .ch-title { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ch-sub { font-size: 11px; color: var(--muted); line-height: 1.3; }
+  .ch-done { width: 8px; height: 8px; border-radius: 50%; background: var(--border); flex-shrink: 0; transition: background 0.3s; }
+  .ch-done.done { background: var(--success); }
+
+  /* Sidebar footer */
+  .sidebar-footer { border-top: 1.5px solid var(--border); padding: 14px 12px; }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .stat-item { text-align: center; }
+  .stat-num { font-size: 18px; font-weight: 800; color: var(--primary); }
+  .stat-label { font-size: 10px; color: var(--muted); }
+  .progress-bar-wrap { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 3px; width: 0%; transition: width 0.5s ease; }
+
+  /* ═══════ MAIN CONTENT AREA ═══════ */
+  #content-area {
+    flex: 1; overflow: hidden; display: flex; flex-direction: column;
+  }
+
+  /* Welcome Screen */
+  #welcome {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 24px; overflow-y: auto;
+  }
+  .welcome-inner { max-width: 680px; width: 100%; text-align: center; }
+  .welcome-emoji { font-size: 56px; margin-bottom: 16px; display: block; }
+  .welcome-title { font-size: 26px; font-weight: 900; color: var(--primary-dark); margin-bottom: 8px; }
+  .welcome-sub { font-size: 14px; color: var(--muted); margin-bottom: 36px; }
+
+  .chapter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; text-align: left; margin-bottom: 28px; }
+  .ch-card {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius);
+    padding: 16px; cursor: pointer; transition: all 0.2s; text-decoration: none; color: var(--text);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .ch-card:hover { border-color: var(--primary-light); box-shadow: 0 4px 16px rgba(79,70,229,0.15); transform: translateY(-2px); }
+  .ch-card-num { font-size: 11px; font-weight: 700; color: var(--primary); letter-spacing: 1px; }
+  .ch-card-name { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.4; }
+  .ch-card-tag { font-size: 11px; color: var(--muted); }
+
+  .info-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .chip { background: var(--primary-soft); color: var(--primary); border-radius: 20px;
+    padding: 5px 14px; font-size: 12px; font-weight: 600; }
+
+  /* Chapter view wrapper */
+  #chapter-view {
+    flex: 1; display: none; flex-direction: column; overflow: hidden;
+  }
+  /* Chapter top bar */
+  #chapter-topbar {
+    background: #fff; border-bottom: 1.5px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 18px; flex-shrink: 0;
+  }
+  .btn-back {
+    background: var(--primary-soft); color: var(--primary);
+    border: none; border-radius: 8px; padding: 6px 14px;
+    font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 5px;
+    transition: background 0.2s;
+  }
+  .btn-back:hover { background: #ddd6fe; }
+  #chapter-title { font-size: 15px; font-weight: 800; color: var(--primary-dark); flex: 1; }
+  .btn-done-toggle {
+    background: var(--bg); color: var(--muted);
+    border: 1.5px solid var(--border); border-radius: 8px; padding: 6px 14px;
+    font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 5px;
+    transition: all 0.2s;
+  }
+  .btn-done-toggle.done { background: #dcfce7; color: var(--success); border-color: var(--success); }
+
+  /* iframe */
+  #chapter-iframe {
+    flex: 1; border: none; width: 100%; display: block;
+  }
+
+  /* ═══════ SEARCH RESULTS OVERLAY ═══════ */
+  #search-overlay {
+    position: fixed; top: var(--header-h); left: var(--sidebar-w);
+    right: 0; bottom: 0;
+    background: rgba(240,244,255,0.97);
+    backdrop-filter: blur(4px);
+    z-index: 500; display: none; overflow-y: auto; padding: 24px;
+  }
+  #search-overlay.active { display: block; }
+  .sr-header { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+  .sr-header strong { color: var(--primary); }
+  .sr-item {
+    background: #fff; border: 1.5px solid var(--border); border-radius: var(--radius);
+    padding: 16px 20px; margin-bottom: 12px; cursor: pointer;
+    transition: all 0.18s; animation: fadeIn 0.2s ease;
+  }
+  .sr-item:hover { border-color: var(--primary-light); box-shadow: var(--shadow); }
+  .sr-chapter { font-size: 11px; font-weight: 700; color: var(--primary); letter-spacing: 1px; margin-bottom: 4px; }
+  .sr-text { font-size: 13px; color: var(--text); line-height: 1.7; }
+  .sr-text mark { background: #fef9c3; color: #92400e; border-radius: 3px; padding: 0 2px; }
+  .sr-empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .sr-empty .sr-emoji { font-size: 48px; display: block; margin-bottom: 12px; }
+  .sr-loading { text-align: center; padding: 40px; color: var(--muted); font-size: 14px; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ═══════ MOBILE OVERLAY ═══════ */
+  #sidebar-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+    z-index: 99; backdrop-filter: blur(2px);
+  }
+
+  /* ═══════ RESPONSIVE ═══════ */
+  @media (max-width: 768px) {
+    :root { --sidebar-w: 280px; }
+    #sidebar {
+      position: fixed; top: var(--header-h); left: 0; bottom: 0;
+      transform: translateX(-100%);
+      box-shadow: 4px 0 24px rgba(0,0,0,0.15);
+    }
+    #sidebar.open { transform: translateX(0); }
+    #sidebar-overlay.active { display: block; }
+    .btn-menu { display: flex; }
+    #search-overlay { left: 0; }
+    .welcome-title { font-size: 20px; }
+    .chapter-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 480px) {
+    .chapter-grid { grid-template-columns: 1fr; }
+    .logo-sub { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════ TOP HEADER ══════ -->
+<header id="top-header">
+  <a class="logo-wrap" href="#" onclick="showWelcome();return false;">
+    <div class="logo-icon">📚</div>
+    <div>
+      <div class="logo-text">PassMaster AI</div>
+      <div class="logo-sub">정보처리기사 실기</div>
+    </div>
+  </a>
+
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="search-input" placeholder="키워드 검색... (예: 폭포수, SQL, XP)" autocomplete="off">
+    <button id="search-clear" onclick="clearSearch()">✕</button>
+  </div>
+
+  <div class="hdr-right">
+    <div class="progress-ring" title="학습 진도">
+      <svg viewBox="0 0 38 38" width="38" height="38">
+        <circle class="bg" cx="19" cy="19" r="15"/>
+        <circle class="fg" id="progress-circle" cx="19" cy="19" r="15"/>
+      </svg>
+      <div class="progress-num" id="progress-num">0%</div>
+    </div>
+    <button class="btn-menu" id="btn-menu" onclick="toggleSidebar()" title="메뉴">☰</button>
+  </div>
+</header>
+
+<!-- ══════ SIDEBAR OVERLAY (mobile) ══════ -->
+<div id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- ══════ LAYOUT ══════ -->
+<div id="layout">
+
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-label">학습 챕터</div>
+
+      <button class="chapter-btn" data-ch="ch01" onclick="loadChapter('ch01')">
+        <div class="ch-num">1</div>
+        <div class="ch-info">
+          <div class="ch-title">요구사항 확인</div>
+          <div class="ch-sub">개발모형 · XP · UML</div>
+        </div>
+        <div class="ch-done" id="done-ch01"></div>
+      </button>
+
+      <button class="chapter-btn" data-ch="ch02" onclick="loadChapter('ch02')">
+        <div class="ch-num">2</div>
+        <div class="ch-info">
+          <div class="ch-title">데이터 입출력 구현</div>
+          <div class="ch-sub">DB · SQL · 정규화</div>
+        </div>
+        <div class="ch-done" id="done-ch02"></div>
+      </button>
+
+      <button class="chapter-btn" data-ch="ch03" onclick="loadChapter('ch03')">
+        <div class="ch-num">3</div>
+        <div class="ch-info">
+          <div class="ch-title">통합 구현</div>
+          <div class="ch-sub">EAI · ESB · 모듈화</div>
+        </div>
+        <div class="ch-done" id="done-ch03"></div>
+      </button>
+
+      <button class="chapter-btn" data-ch="ch04" onclick="loadChapter('ch04')">
+        <div class="ch-num">4</div>
+        <div class="ch-info">
+          <div class="ch-title">서버 프로그램 구현</div>
+          <div class="ch-sub">C · Java · Python</div>
+        </div>
+        <div class="ch-done" id="done-ch04"></div>
+      </button>
+
+      <button class="chapter-btn" data-ch="ch05" onclick="loadChapter('ch05')">
+        <div class="ch-num">5</div>
+        <div class="ch-info">
+          <div class="ch-title">인터페이스 구현</div>
+          <div class="ch-sub">JSON · XML · API</div>
+        </div>
+        <div class="ch-done" id="done-ch05"></div>
+      </button>
+
+      <button class="chapter-btn" data-ch="ch07" onclick="loadChapter('ch07')">
+        <div class="ch-num">7</div>
+        <div class="ch-info">
+          <div class="ch-title">애플리케이션 테스트</div>
+          <div class="ch-sub">블랙박스 · 화이트박스</div>
+        </div>
+        <div class="ch-done" id="done-ch07"></div>
+      </button>
+
+      <button class="chapter-btn" data-ch="ch09" onclick="loadChapter('ch09')">
+        <div class="ch-num">9</div>
+        <div class="ch-info">
+          <div class="ch-title">소프트웨어 개발 보안</div>
+          <div class="ch-sub">암호화 · 취약점 · 보안</div>
+        </div>
+        <div class="ch-done" id="done-ch09"></div>
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="stat-row">
+        <div class="stat-item">
+          <div class="stat-num" id="stat-done">0</div>
+          <div class="stat-label">완료 챕터</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">7</div>
+          <div class="stat-label">전체 챕터</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" id="stat-pct">0%</div>
+          <div class="stat-label">학습 진도</div>
+        </div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div id="content-area">
+
+    <!-- WELCOME SCREEN -->
+    <div id="welcome">
+      <div class="welcome-inner">
+        <span class="welcome-emoji">🎯</span>
+        <h1 class="welcome-title">PassMaster AI 학습 포털</h1>
+        <p class="welcome-sub">정보처리기사 실기 핵심 이론을 체계적으로 학습하세요.<br>왼쪽 메뉴에서 챕터를 선택하거나, 상단 검색창으로 키워드를 찾아보세요.</p>
+
+        <div class="chapter-grid">
+          <div class="ch-card" onclick="loadChapter('ch01')">
+            <div class="ch-card-num">Chapter 01</div>
+            <div class="ch-card-name">요구사항 확인</div>
+            <div class="ch-card-tag">개발모형 · XP · UML · 비용산정</div>
+          </div>
+          <div class="ch-card" onclick="loadChapter('ch02')">
+            <div class="ch-card-num">Chapter 02</div>
+            <div class="ch-card-name">데이터 입출력 구현</div>
+            <div class="ch-card-tag">DB · SQL · 정규화 · 인덱스</div>
+          </div>
+          <div class="ch-card" onclick="loadChapter('ch03')">
+            <div class="ch-card-num">Chapter 03</div>
+            <div class="ch-card-name">통합 구현</div>
+            <div class="ch-card-tag">EAI · ESB · 결합도 · 응집도</div>
+          </div>
+          <div class="ch-card" onclick="loadChapter('ch04')">
+            <div class="ch-card-num">Chapter 04</div>
+            <div class="ch-card-name">서버 프로그램 구현</div>
+            <div class="ch-card-tag">C · Java · Python · 알고리즘</div>
+          </div>
+          <div class="ch-card" onclick="loadChapter('ch05')">
+            <div class="ch-card-num">Chapter 05</div>
+            <div class="ch-card-name">인터페이스 구현</div>
+            <div class="ch-card-tag">JSON · XML · REST · API</div>
+          </div>
+          <div class="ch-card" onclick="loadChapter('ch07')">
+            <div class="ch-card-num">Chapter 07</div>
+            <div class="ch-card-name">애플리케이션 테스트</div>
+            <div class="ch-card-tag">블랙박스 · 화이트박스 · 결함</div>
+          </div>
+          <div class="ch-card" onclick="loadChapter('ch09')">
+            <div class="ch-card-num">Chapter 09</div>
+            <div class="ch-card-name">소프트웨어 개발 보안</div>
+            <div class="ch-card-tag">암호화 · SQL인젝션 · 취약점</div>
+          </div>
+        </div>
+
+        <div class="info-chips">
+          <span class="chip">⭐ A등급 중심 학습</span>
+          <span class="chip">🔍 전체 키워드 검색</span>
+          <span class="chip">✅ 챕터별 진도 체크</span>
+          <span class="chip">📱 모바일 지원</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHAPTER VIEW -->
+    <div id="chapter-view">
+      <div id="chapter-topbar">
+        <button class="btn-back" onclick="showWelcome()">← 목록</button>
+        <span id="chapter-title">챕터 제목</span>
+        <button class="btn-done-toggle" id="btn-done-toggle" onclick="toggleDone()">
+          <span id="done-icon">○</span> 학습 완료 표시
+        </button>
+      </div>
+      <iframe id="chapter-iframe" src="" title="챕터 내용"></iframe>
+    </div>
+
+  </div><!-- /content-area -->
+</div><!-- /layout -->
+
+<!-- ══════ SEARCH OVERLAY ══════ -->
+<div id="search-overlay">
+  <div id="search-results-container">
+    <div class="sr-loading" id="search-loading" style="display:none;">
+      ⏳ 검색 인덱스 준비 중...
+    </div>
+    <div id="search-results"></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   DATA & STATE
+═══════════════════════════════════════════ */
+const CHAPTERS = [
+  { id: 'ch01', num: 1,  title: '요구사항 확인',       file: 'chapters/ch01.html' },
+  { id: 'ch02', num: 2,  title: '데이터 입출력 구현',   file: 'chapters/ch02.html' },
+  { id: 'ch03', num: 3,  title: '통합 구현',            file: 'chapters/ch03.html' },
+  { id: 'ch04', num: 4,  title: '서버 프로그램 구현',   file: 'chapters/ch04.html' },
+  { id: 'ch05', num: 5,  title: '인터페이스 구현',      file: 'chapters/ch05.html' },
+  { id: 'ch07', num: 7,  title: '애플리케이션 테스트 관리', file: 'chapters/ch07.html' },
+  { id: 'ch09', num: 9,  title: '소프트웨어 개발 보안 구축', file: 'chapters/ch09.html' },
+];
+
+let currentChapter = null;
+let searchIndex = [];     // [{chapter, text, snippet}]
+let indexBuilt = false;
+let searchDebounce = null;
+
+/* ─── localStorage helpers ─── */
+const KEY_DONE = 'pm_done_chapters';
+function getDoneSet() {
+  try { return new Set(JSON.parse(localStorage.getItem(KEY_DONE)) || []); }
+  catch { return new Set(); }
+}
+function saveDoneSet(s) {
+  localStorage.setItem(KEY_DONE, JSON.stringify([...s]));
+}
+
+/* ═══════════════════════════════════════════
+   UI HELPERS
+═══════════════════════════════════════════ */
+function updateProgress() {
+  const done = getDoneSet();
+  const total = CHAPTERS.length;
+  const count = CHAPTERS.filter(c => done.has(c.id)).length;
+  const pct = Math.round(count / total * 100);
+
+  // sidebar dots
+  CHAPTERS.forEach(c => {
+    const dot = document.getElementById('done-' + c.id);
+    if (dot) dot.classList.toggle('done', done.has(c.id));
+  });
+
+  // footer stats
+  document.getElementById('stat-done').textContent = count;
+  document.getElementById('stat-pct').textContent = pct + '%';
+  document.getElementById('progress-bar').style.width = pct + '%';
+
+  // header ring (circumference ≈ 94.2 for r=15)
+  const circ = 2 * Math.PI * 15;
+  const offset = circ - (pct / 100 * circ);
+  document.getElementById('progress-circle').style.strokeDasharray = circ;
+  document.getElementById('progress-circle').style.strokeDashoffset = offset;
+  document.getElementById('progress-num').textContent = pct + '%';
+}
+
+function setActiveSidebarBtn(chId) {
+  document.querySelectorAll('.chapter-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.ch === chId);
+  });
+}
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+function loadChapter(chId) {
+  const ch = CHAPTERS.find(c => c.id === chId);
+  if (!ch) return;
+
+  currentChapter = ch;
+  closeSidebar();
+
+  // Hide welcome, show chapter view
+  document.getElementById('welcome').style.display = 'none';
+  const view = document.getElementById('chapter-view');
+  view.style.display = 'flex';
+
+  // Set title
+  document.getElementById('chapter-title').textContent =
+    `${ch.num}장. ${ch.title}`;
+
+  // iframe src
+  const iframe = document.getElementById('chapter-iframe');
+  if (iframe.src !== location.origin + '/' + ch.file &&
+      !iframe.src.endsWith(ch.file)) {
+    iframe.src = ch.file;
+  }
+
+  // Done button state
+  updateDoneBtn();
+  setActiveSidebarBtn(chId);
+
+  // Hide search if open
+  closeSearch();
+}
+
+function showWelcome() {
+  currentChapter = null;
+  document.getElementById('welcome').style.display = 'flex';
+  document.getElementById('chapter-view').style.display = 'none';
+  document.getElementById('chapter-iframe').src = '';
+  setActiveSidebarBtn(null);
+  closeSearch();
+}
+
+/* ═══════════════════════════════════════════
+   DONE TOGGLE
+═══════════════════════════════════════════ */
+function updateDoneBtn() {
+  if (!currentChapter) return;
+  const done = getDoneSet().has(currentChapter.id);
+  const btn = document.getElementById('btn-done-toggle');
+  btn.classList.toggle('done', done);
+  document.getElementById('done-icon').textContent = done ? '✓' : '○';
+  btn.innerHTML = `<span id="done-icon">${done ? '✓' : '○'}</span> ${done ? '완료!' : '학습 완료 표시'}`;
+}
+
+function toggleDone() {
+  if (!currentChapter) return;
+  const done = getDoneSet();
+  if (done.has(currentChapter.id)) done.delete(currentChapter.id);
+  else done.add(currentChapter.id);
+  saveDoneSet(done);
+  updateProgress();
+  updateDoneBtn();
+}
+
+/* ═══════════════════════════════════════════
+   SIDEBAR (mobile)
+═══════════════════════════════════════════ */
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebar-overlay');
+  sb.classList.toggle('open');
+  ov.classList.toggle('active');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('active');
+}
+
+/* ═══════════════════════════════════════════
+   SEARCH ENGINE
+═══════════════════════════════════════════ */
+async function buildSearchIndex() {
+  if (indexBuilt) return;
+  document.getElementById('search-loading').style.display = 'block';
+  searchIndex = [];
+
+  for (const ch of CHAPTERS) {
+    try {
+      const res = await fetch(ch.file);
+      const html = await res.text();
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+
+      // Remove scripts/styles
+      doc.querySelectorAll('script, style').forEach(e => e.remove());
+
+      // Extract text sections
+      const body = doc.body;
+      // Split by card/concept blocks
+      const blocks = body.querySelectorAll('.card, .concept, .concept-box, .section, .tab-content, .tbl, table');
+
+      if (blocks.length > 0) {
+        blocks.forEach(block => {
+          const raw = block.textContent.replace(/\s+/g, ' ').trim();
+          if (raw.length > 30) {
+            searchIndex.push({ chapter: ch, text: raw });
+          }
+        });
+      } else {
+        // Fallback: split by paragraphs
+        const raw = body.textContent.replace(/\s+/g, ' ').trim();
+        const chunks = raw.match(/.{1,400}/g) || [];
+        chunks.forEach(chunk => {
+          searchIndex.push({ chapter: ch, text: chunk.trim() });
+        });
+      }
+    } catch (e) {
+      console.warn('Failed to fetch', ch.file, e);
+    }
+  }
+
+  document.getElementById('search-loading').style.display = 'none';
+  indexBuilt = true;
+}
+
+function highlight(text, query) {
+  const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  return text.replace(re, '<mark>$1</mark>');
+}
+
+function getSnippet(text, query, radius = 100) {
+  const lower = text.toLowerCase();
+  const idx = lower.indexOf(query.toLowerCase());
+  if (idx === -1) return text.slice(0, radius * 2) + '...';
+  const start = Math.max(0, idx - radius);
+  const end = Math.min(text.length, idx + query.length + radius);
+  let snippet = text.slice(start, end);
+  if (start > 0) snippet = '…' + snippet;
+  if (end < text.length) snippet += '…';
+  return snippet;
+}
+
+function performSearch(query) {
+  query = query.trim();
+  const overlay = document.getElementById('search-overlay');
+  const resultsEl = document.getElementById('search-results');
+
+  if (!query) { closeSearch(); return; }
+
+  overlay.classList.add('active');
+  resultsEl.innerHTML = '';
+
+  if (!indexBuilt) {
+    resultsEl.innerHTML = '<div class="sr-loading">⏳ 인덱스 준비 중... 잠시 후 다시 시도하세요.</div>';
+    buildSearchIndex().then(() => {
+      if (document.getElementById('search-input').value.trim() === query) {
+        performSearch(query);
+      }
+    });
+    return;
+  }
+
+  // Search
+  const tokens = query.split(/\s+/).filter(Boolean);
+  const scored = [];
+
+  searchIndex.forEach(item => {
+    const lower = item.text.toLowerCase();
+    let score = 0;
+    tokens.forEach(t => {
+      const tl = t.toLowerCase();
+      const count = (lower.split(tl).length - 1);
+      score += count;
+    });
+    if (score > 0) scored.push({ ...item, score });
+  });
+
+  // Deduplicate by chapter + rough position
+  const seen = new Set();
+  const filtered = scored.filter(item => {
+    const key = item.chapter.id + '_' + item.text.slice(0, 50);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
+  filtered.sort((a, b) => b.score - a.score);
+  const top = filtered.slice(0, 30);
+
+  if (top.length === 0) {
+    resultsEl.innerHTML = `
+      <div class="sr-empty">
+        <span class="sr-emoji">🔍</span>
+        <p>"<strong>${query}</strong>"에 대한 검색 결과가 없습니다.</p>
+        <p style="font-size:13px;margin-top:8px;color:var(--muted)">다른 키워드로 검색해보세요.</p>
+      </div>`;
+    return;
+  }
+
+  resultsEl.innerHTML = `<p class="sr-header">"<strong>${query}</strong>" 검색 결과 ${top.length}건</p>`;
+
+  top.forEach(item => {
+    const snippet = getSnippet(item.text, tokens[0]);
+    const highlighted = highlight(snippet, tokens[0]);
+    const div = document.createElement('div');
+    div.className = 'sr-item';
+    div.innerHTML = `
+      <div class="sr-chapter">${item.chapter.num}장 · ${item.chapter.title}</div>
+      <div class="sr-text">${highlighted}</div>`;
+    div.onclick = () => {
+      loadChapter(item.chapter.id);
+      closeSearch();
+    };
+    resultsEl.appendChild(div);
+  });
+}
+
+function closeSearch() {
+  document.getElementById('search-overlay').classList.remove('active');
+}
+
+function clearSearch() {
+  document.getElementById('search-input').value = '';
+  document.getElementById('search-clear').style.display = 'none';
+  closeSearch();
+}
+
+/* ═══════════════════════════════════════════
+   EVENT LISTENERS
+═══════════════════════════════════════════ */
+document.getElementById('search-input').addEventListener('input', function () {
+  const val = this.value;
+  document.getElementById('search-clear').style.display = val ? 'block' : 'none';
+  clearTimeout(searchDebounce);
+  if (val.trim().length >= 1) {
+    searchDebounce = setTimeout(() => performSearch(val), 300);
+  } else {
+    closeSearch();
+  }
+});
+
+document.getElementById('search-input').addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') clearSearch();
+});
+
+/* ═══════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════ */
+(function init() {
+  updateProgress();
+  // Pre-build index in background after 1s
+  setTimeout(buildSearchIndex, 1000);
+
+  // Handle URL hash
+  const hash = location.hash.replace('#', '');
+  if (hash && CHAPTERS.find(c => c.id === hash)) {
+    loadChapter(hash);
+  }
+})();
+</script>
+
+</body>
+</html>

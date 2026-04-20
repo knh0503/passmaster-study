@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2장 데이터 입·출력 구현 | 정보처리기사 실기 핵심정리</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-dark: #1557b0;
+    --accent: #34a853;
+    --warn: #ea4335;
+    --yellow: #fbbc04;
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --border: #e0e0e0;
+    --text: #202124;
+    --text-light: #5f6368;
+    --grade-a: #ea4335;
+    --grade-b: #ff6d00;
+    --grade-c: #fbbc04;
+    --radius: 10px;
+    --shadow: 0 2px 10px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.7; }
+
+  /* Header */
+  header { background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%); color: white; padding: 28px 24px 20px; text-align: center; }
+  header h1 { font-size: 1.7rem; font-weight: 700; margin-bottom: 6px; }
+  header p { font-size: 0.9rem; opacity: 0.85; }
+
+  /* Nav */
+  nav { background: white; border-bottom: 2px solid var(--border); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.08); overflow-x: auto; }
+  .nav-inner { display: flex; padding: 0 8px; min-width: max-content; }
+  .tab-btn { padding: 14px 16px; border: none; background: none; cursor: pointer; font-size: 0.82rem; font-weight: 600; color: var(--text-light); border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .tab-btn:hover { color: var(--primary); background: #f0f4ff; }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+  /* Tab Content */
+  .tab-content { display: none; max-width: 1000px; margin: 0 auto; padding: 24px 16px 60px; }
+  .tab-content.active { display: block; }
+
+  /* Grade Badges */
+  .badge { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; margin-left: 6px; vertical-align: middle; }
+  .badge-a { background: #fce8e6; color: var(--grade-a); border: 1px solid var(--grade-a); }
+  .badge-b { background: #fff3e0; color: var(--grade-b); border: 1px solid var(--grade-b); }
+  .badge-c { background: #fffde7; color: #f9a825; border: 1px solid #f9a825; }
+
+  /* Section */
+  .section { margin-bottom: 28px; }
+  .section-title { font-size: 1.15rem; font-weight: 700; color: var(--primary-dark); padding: 10px 0 8px; border-bottom: 2px solid var(--primary); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+
+  /* Concept Box */
+  .concept-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .concept-box h3 { font-size: 0.95rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px; }
+  .concept-box p, .concept-box li { font-size: 0.88rem; color: var(--text); line-height: 1.8; }
+  .concept-box ul, .concept-box ol { padding-left: 20px; }
+
+  /* Table */
+  .tbl-wrap { overflow-x: auto; margin: 10px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.83rem; }
+  th { background: #e8f0fe; color: var(--primary-dark); padding: 9px 12px; text-align: left; border: 1px solid #c5d8f8; font-weight: 600; }
+  td { padding: 8px 12px; border: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: #fafbff; }
+
+  /* Key Term */
+  .key { color: var(--grade-a); font-weight: 700; }
+  .key-b { color: var(--grade-b); font-weight: 700; }
+
+  /* Flow Steps */
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 12px 0; }
+  .flow-step { background: var(--primary); color: white; padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+  .flow-arrow { color: var(--text-light); font-size: 1.1rem; }
+
+  /* Formula Block */
+  .formula { background: #1e1e2e; color: #cdd6f4; font-family: 'Courier New', monospace; font-size: 0.83rem; padding: 14px 18px; border-radius: 8px; margin: 8px 0; overflow-x: auto; line-height: 1.7; }
+  .formula .kw { color: #89b4fa; }
+  .formula .val { color: #a6e3a1; }
+  .formula .cmt { color: #6c7086; }
+
+  /* Card Grid */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+  .card { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+  .card h4 { font-size: 0.85rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 6px; }
+  .card p { font-size: 0.8rem; color: var(--text-light); line-height: 1.6; }
+
+  /* Key Highlight */
+  .highlight-box { background: linear-gradient(135deg, #e8f5e9, #f1f8e9); border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 10px 0; font-size: 0.86rem; }
+  .warn-box { background: #fff8e1; border-left: 4px solid var(--yellow); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 10px 0; font-size: 0.86rem; }
+  .info-box { background: #e3f2fd; border-left: 4px solid var(--primary); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 10px 0; font-size: 0.86rem; }
+
+  /* Accordion */
+  .acc-item { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
+  .acc-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; cursor: pointer; background: white; transition: background 0.2s; }
+  .acc-header:hover { background: #f0f4ff; }
+  .acc-header .q-num { background: var(--primary); color: white; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; margin-right: 12px; }
+  .acc-header .q-text { flex: 1; font-size: 0.9rem; font-weight: 600; color: var(--text); }
+  .acc-header .arr { font-size: 0.8rem; color: var(--text-light); transition: transform 0.3s; flex-shrink: 0; }
+  .acc-header.open .arr { transform: rotate(180deg); }
+  .acc-body { display: none; padding: 16px 18px; background: #fafbff; border-top: 1px solid var(--border); font-size: 0.87rem; line-height: 1.8; }
+  .acc-body.show { display: block; }
+  .acc-answer { background: #e8f5e9; border-left: 3px solid var(--accent); padding: 8px 14px; border-radius: 0 6px 6px 0; margin: 8px 0; font-weight: 600; color: #1b5e20; }
+  .acc-explain { color: var(--text-light); font-size: 0.84rem; margin-top: 8px; }
+
+  /* Checklist */
+  .check-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-bar { background: var(--border); border-radius: 20px; height: 10px; flex: 1; margin: 0 14px; overflow: hidden; }
+  .progress-fill { background: linear-gradient(90deg, var(--accent), var(--primary)); height: 100%; border-radius: 20px; transition: width 0.4s ease; }
+  .progress-text { font-size: 0.85rem; font-weight: 600; color: var(--primary); min-width: 48px; text-align: right; }
+  .check-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 14px; background: white; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; }
+  .check-item:hover { border-color: var(--primary); }
+  .check-item.done { background: #f0faf3; border-color: var(--accent); }
+  .check-item.done .check-text { text-decoration: line-through; color: var(--text-light); }
+  .check-box { width: 22px; height: 22px; border: 2px solid var(--border); border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; transition: all 0.2s; font-size: 13px; }
+  .check-item.done .check-box { background: var(--accent); border-color: var(--accent); color: white; }
+  .check-text { font-size: 0.87rem; line-height: 1.6; }
+  .check-grade { font-size: 0.7rem; font-weight: 700; margin-left: 4px; padding: 1px 6px; border-radius: 20px; }
+
+  /* DB Design Steps */
+  .db-steps { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+  .db-step { display: flex; align-items: stretch; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: white; }
+  .db-step-num { background: var(--primary); color: white; font-weight: 700; font-size: 0.85rem; padding: 12px 16px; display: flex; align-items: center; justify-content: center; min-width: 50px; }
+  .db-step-content { padding: 12px 16px; }
+  .db-step-title { font-weight: 700; font-size: 0.9rem; color: var(--primary-dark); margin-bottom: 4px; }
+  .db-step-desc { font-size: 0.82rem; color: var(--text-light); }
+
+  /* Normal Form */
+  .nf-flow { display: flex; flex-direction: column; gap: 0; margin: 12px 0; }
+  .nf-item { display: flex; align-items: stretch; }
+  .nf-box { background: white; border: 2px solid var(--primary); border-radius: 8px; padding: 10px 16px; min-width: 120px; text-align: center; font-weight: 700; font-size: 0.88rem; color: var(--primary-dark); }
+  .nf-arrow { display: flex; flex-direction: column; align-items: center; padding: 4px 0; }
+  .nf-arrow-line { width: 2px; height: 16px; background: var(--text-light); }
+  .nf-arrow-head { color: var(--text-light); font-size: 0.85rem; }
+  .nf-cond { background: #fff8e1; border: 1px solid var(--yellow); border-radius: 6px; padding: 4px 10px; font-size: 0.75rem; color: #7c4700; margin: 2px 0 2px 12px; }
+  .nf-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+
+  @media (max-width: 600px) {
+    header h1 { font-size: 1.3rem; }
+    .tab-btn { padding: 12px 12px; font-size: 0.75rem; }
+    .card-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📦 2장 데이터 입·출력 구현</h1>
+  <p>정보처리기사 실기 핵심정리 | 스키마 · 정규화 · 트랜잭션 · 관계대수</p>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <button class="tab-btn active" onclick="show('t1',this)">🗂️ 스키마&DB설계</button>
+    <button class="tab-btn" onclick="show('t2',this)">📐 E-R&데이터모델</button>
+    <button class="tab-btn" onclick="show('t3',this)">🔑 릴레이션&키</button>
+    <button class="tab-btn" onclick="show('t4',this)">⚙️ 무결성&관계대수</button>
+    <button class="tab-btn" onclick="show('t5',this)">📊 정규화</button>
+    <button class="tab-btn" onclick="show('t6',this)">🔄 트랜잭션&뷰</button>
+    <button class="tab-btn" onclick="show('t7',this)">🌐 분산DB&접근통제</button>
+    <button class="tab-btn" onclick="show('t8',this)">📝 기출 문제</button>
+    <button class="tab-btn" onclick="show('t9',this)">✅ 암기 체크</button>
+  </div>
+</nav>
+
+<!-- ===== TAB 1: 스키마 & DB설계 ===== -->
+<div class="tab-content active" id="t1">
+
+  <div class="section">
+    <div class="section-title">🗂️ 스키마(Schema) <span class="badge badge-a">A등급</span></div>
+    <div class="concept-box">
+      <p>스키마(Schema)는 <span class="key">데이터베이스의 구조와 제약조건에 관한 전반적인 명세를 기술</span>한 것이다.</p>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th style="width:30%">종류</th><th>내용</th><th style="width:20%">빈출</th></tr>
+        <tr>
+          <td><strong>외부 스키마</strong><br>(서브 스키마)</td>
+          <td>사용자나 응용 프로그래머가 <span class="key">각 개인의 입장</span>에서 필요로 하는 데이터베이스의 논리적 구조를 정의한 것. 여러 개 존재 가능</td>
+          <td>⭐⭐⭐</td>
+        </tr>
+        <tr>
+          <td><strong>개념 스키마</strong></td>
+          <td>데이터베이스의 전체적인 논리적 구조. 모든 응용 프로그램이 필요로 하는 <span class="key">조직 전체의 데이터베이스로 하나만 존재</span>. 접근 권한, 보안 등에 관한 정의 포함</td>
+          <td>⭐⭐⭐</td>
+        </tr>
+        <tr>
+          <td><strong>내부 스키마</strong></td>
+          <td>물리적 저장장치 입장에서 본 데이터베이스 구조. 실제로 저장될 <span class="key">레코드의 형식, 저장 데이터 항목의 표현 방법, 물리적 순서</span> 등을 나타냄</td>
+          <td>⭐⭐⭐</td>
+        </tr>
+      </table>
+    </div>
+    <div class="highlight-box">
+      💡 <strong>암기 요령:</strong> 외→개→내 (사용자 → 전체논리 → 물리저장). 개념 스키마는 <span class="key">단 하나만</span> 존재!
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🗄️ 데이터베이스 설계 순서 <span class="badge badge-a">A등급</span></div>
+    <div class="db-steps">
+      <div class="db-step">
+        <div class="db-step-num">1</div>
+        <div class="db-step-content">
+          <div class="db-step-title">요구 조건 분석</div>
+          <div class="db-step-desc">요구 조건 명세서 작성</div>
+        </div>
+      </div>
+      <div class="db-step">
+        <div class="db-step-num">2</div>
+        <div class="db-step-content">
+          <div class="db-step-title">개념적 설계 <span class="badge badge-a">A</span></div>
+          <div class="db-step-desc">정보 구조 파악 → <strong>개념 스키마 모델링 + 트랜잭션 모델링</strong> 병행 수행 → DBMS 독립적 <strong>E-R 다이어그램</strong> 작성</div>
+        </div>
+      </div>
+      <div class="db-step">
+        <div class="db-step-num">3</div>
+        <div class="db-step-content">
+          <div class="db-step-title">논리적 설계 <span class="badge badge-a">A</span></div>
+          <div class="db-step-desc">특정 DBMS가 지원하는 논리적 자료 구조로 변환. 개념 스키마 평가 및 정제 → <strong>논리 스키마 설계 → 트랜잭션 인터페이스 설계</strong></div>
+        </div>
+      </div>
+      <div class="db-step">
+        <div class="db-step-num">4</div>
+        <div class="db-step-content">
+          <div class="db-step-title">물리적 설계 <span class="badge badge-a">A</span></div>
+          <div class="db-step-desc">목표 DBMS의 <strong>DDL(데이터 정의어)</strong>로 데이터베이스 생성. 저장 레코드 양식 설계 → 레코드 집중의 분석/설계 → 접근 경로 설계</div>
+        </div>
+      </div>
+      <div class="db-step">
+        <div class="db-step-num">5</div>
+        <div class="db-step-content">
+          <div class="db-step-title">구현</div>
+          <div class="db-step-desc">DDL로 데이터베이스 생성, 트랜잭션 작성</div>
+        </div>
+      </div>
+    </div>
+    <div class="info-box">📌 설계 순서 암기: <strong>요개논물구</strong> (요구 → 개념 → 논리 → 물리 → 구현)</div>
+  </div>
+
+</div>
+
+<!-- ===== TAB 2: E-R & 데이터모델 ===== -->
+<div class="tab-content" id="t2">
+
+  <div class="section">
+    <div class="section-title">📐 E-R 다이어그램 <span class="badge badge-a">A등급</span></div>
+    <div class="concept-box">
+      <p><span class="key">E-R(Entity-Relationship) 다이어그램</span>은 개체 타입과 이들 간의 관계 타입을 기본 개념으로 현실 세계를 개념적으로 표현하는 방법이다.</p>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>기호</th><th>의미</th><th>설명</th></tr>
+        <tr>
+          <td style="text-align:center;font-size:1.5rem">▭</td>
+          <td><strong>사각형</strong></td>
+          <td>개체(Entity) 타입 – 독립적으로 존재하는 사물·개념</td>
+        </tr>
+        <tr>
+          <td style="text-align:center;font-size:1.5rem">◇</td>
+          <td><strong>마름모</strong></td>
+          <td>관계(Relationship) 타입 – 개체 간의 관계</td>
+        </tr>
+        <tr>
+          <td style="text-align:center;font-size:1.5rem">○</td>
+          <td><strong>타원</strong></td>
+          <td>속성(Attribute) – 개체의 특성</td>
+        </tr>
+        <tr>
+          <td style="text-align:center;font-size:1.5rem">⊖</td>
+          <td><strong>이중 타원</strong></td>
+          <td>다중값 속성 (한 개체에 여러 값)</td>
+        </tr>
+        <tr>
+          <td style="text-align:center;font-size:1rem">━━</td>
+          <td><strong>선</strong></td>
+          <td>개체·관계·속성의 연결</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🗃️ 데이터 모델 <span class="badge badge-a">A등급</span></div>
+    <div class="card-grid">
+      <div class="card">
+        <h4>🌳 계층형 데이터 모델</h4>
+        <p>트리(Tree) 구조 사용. 1:N 관계만 표현 가능. DBMS 최초 형태</p>
+      </div>
+      <div class="card">
+        <h4>🕸️ 네트워크형 데이터 모델</h4>
+        <p>그래프(Graph) 구조. M:N 관계 표현 가능. 레코드 간 링크로 연결</p>
+      </div>
+      <div class="card">
+        <h4>📋 관계형 데이터 모델</h4>
+        <p>테이블(Table) 구조. 가장 널리 사용. SQL 기반. 2차원 행·열로 구성</p>
+      </div>
+      <div class="card">
+        <h4>🔷 객체 지향 데이터 모델</h4>
+        <p>객체·클래스·상속 개념. 복잡한 데이터 표현에 적합</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🧩 관계형 데이터 모델 구성 요소</div>
+    <div class="concept-box">
+      <h3>릴레이션 구조</h3>
+      <div class="tbl-wrap" style="margin-top:10px">
+        <table>
+          <tr><th>개념</th><th>설명</th><th>동의어</th></tr>
+          <tr><td><strong>릴레이션(Relation)</strong></td><td>데이터를 표 형태로 표현한 것 = 데이터 개체</td><td>테이블, 파일</td></tr>
+          <tr><td><strong>릴레이션 스키마</strong></td><td>릴레이션의 이름과 속성들의 집합 (구조)</td><td>내포(Intension)</td></tr>
+          <tr><td><strong>릴레이션 인스턴스</strong></td><td>특정 시간에 릴레이션이 포함하고 있는 튜플의 집합</td><td>외연(Extension)</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== TAB 3: 릴레이션 & 키 ===== -->
+<div class="tab-content" id="t3">
+
+  <div class="section">
+    <div class="section-title">🔢 튜플·속성·도메인 <span class="badge badge-a">A등급</span></div>
+    <div class="card-grid">
+      <div class="card">
+        <h4>📄 튜플(Tuple) <span class="badge badge-a">A</span></h4>
+        <p>릴레이션의 <strong>각 행(Row)</strong>. 파일에서 <strong>레코드</strong>에 해당.<br>튜플 수 = <span class="key">카디널리티(Cardinality)</span>, 기수, 대응수</p>
+      </div>
+      <div class="card">
+        <h4>📌 속성(Attribute) <span class="badge badge-a">A</span></h4>
+        <p>DB를 구성하는 <strong>가장 작은 논리적 단위</strong>. 파일에서 <strong>데이터 항목/필드</strong>에 해당.<br>속성 수 = <span class="key">디그리(Degree)</span>, 차수</p>
+      </div>
+      <div class="card">
+        <h4>🎯 도메인(Domain) <span class="badge badge-a">A</span></h4>
+        <p>하나의 속성이 취할 수 있는 <strong>같은 타입의 원자값 집합</strong>.<br>예) '성별' 도메인 = {남, 여}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🔑 키(Key)의 종류 <span class="badge badge-a">A등급</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>키 종류</th><th>설명</th><th>유일성</th><th>최소성</th></tr>
+        <tr>
+          <td><span class="key">후보키</span><br>(Candidate Key)</td>
+          <td>튜플을 유일하게 식별할 수 있는 속성들의 부분집합. 기본키로 사용 가능</td>
+          <td>✅</td>
+          <td>✅</td>
+        </tr>
+        <tr>
+          <td><span class="key">기본키</span><br>(Primary Key)</td>
+          <td>후보키 중에서 선택된 메인 키. NULL값 및 중복값 불허</td>
+          <td>✅</td>
+          <td>✅</td>
+        </tr>
+        <tr>
+          <td><span class="key">대체키</span><br>(Alternate Key)</td>
+          <td>후보키 중 기본키를 제외한 나머지 키. 보조키라고도 함</td>
+          <td>✅</td>
+          <td>✅</td>
+        </tr>
+        <tr>
+          <td><span class="key">슈퍼키</span><br>(Super Key)</td>
+          <td>속성들의 집합으로 구성된 키. 유일성은 만족하나 최소성은 불만족</td>
+          <td>✅</td>
+          <td>❌</td>
+        </tr>
+        <tr>
+          <td><span class="key">외래키</span><br>(Foreign Key)</td>
+          <td>다른 릴레이션의 기본키를 참조하는 속성. 참조 릴레이션의 기본키에 없는 값 입력 불가</td>
+          <td>-</td>
+          <td>-</td>
+        </tr>
+      </table>
+    </div>
+    <div class="highlight-box">
+      💡 <strong>후보키 조건:</strong> <span class="key">유일성(Unique)</span> + <span class="key">최소성(Minimality)</span> 둘 다 만족!<br>
+      슈퍼키는 유일성만 만족, 최소성은 필요 없음 → 후보키 ⊆ 슈퍼키
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== TAB 4: 무결성 & 관계대수 ===== -->
+<div class="tab-content" id="t4">
+
+  <div class="section">
+    <div class="section-title">🛡️ 무결성(Integrity) <span class="badge badge-a">A등급</span></div>
+    <div class="concept-box">
+      <p>무결성 = DB에 저장된 데이터 값과 현실 세계의 실제값이 일치하는 <span class="key">정확성</span></p>
+    </div>
+    <div class="card-grid">
+      <div class="card">
+        <h4>🏛️ 개체 무결성</h4>
+        <p>기본 테이블의 <strong>기본키를 구성하는 어떤 속성도 NULL값이나 중복값을 가질 수 없다</strong></p>
+      </div>
+      <div class="card">
+        <h4>🔗 참조 무결성</h4>
+        <p><strong>외래키 값은 NULL이거나 참조 릴레이션의 기본키 값과 동일</strong>해야 함. 참조할 수 없는 외래키 값 불가</p>
+      </div>
+      <div class="card">
+        <h4>📏 도메인 무결성</h4>
+        <p>주어진 속성 값이 <strong>정의된 도메인에 속한 값</strong>이어야 한다는 규정</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">➗ 관계대수 <span class="badge badge-b">B등급</span></div>
+    <div class="concept-box">
+      <p>관계대수 = 원하는 정보와 검색 방법을 기술하는 <span class="key">절차적 언어</span>. 피연산자와 연산 결과가 모두 릴레이션</p>
+    </div>
+
+    <div class="section-title" style="font-size:1rem;margin-top:16px">🎯 순수 관계 연산자 <span class="badge badge-a">A등급</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>연산자</th><th>기호</th><th>설명</th><th>방향</th></tr>
+        <tr>
+          <td><span class="key">Select</span></td>
+          <td style="font-size:1.2rem;text-align:center"><strong>σ</strong> (시그마)</td>
+          <td>릴레이션에서 <strong>선택 조건을 만족하는 튜플</strong>의 부분집합 추출</td>
+          <td>수평 연산</td>
+        </tr>
+        <tr>
+          <td><span class="key">Project</span></td>
+          <td style="font-size:1.2rem;text-align:center"><strong>π</strong> (파이)</td>
+          <td>주어진 릴레이션에서 <strong>속성 리스트에 제시된 속성값만 추출</strong></td>
+          <td>수직 연산</td>
+        </tr>
+        <tr>
+          <td><span class="key">Join</span></td>
+          <td style="font-size:1.2rem;text-align:center"><strong>⋈</strong></td>
+          <td>공통 속성을 중심으로 <strong>두 릴레이션을 하나로 합침</strong>. 결과 = Cartesian Product + Select</td>
+          <td>-</td>
+        </tr>
+        <tr>
+          <td><span class="key">Division</span></td>
+          <td style="font-size:1.2rem;text-align:center"><strong>÷</strong></td>
+          <td>R(X)과 S(Y)에서 <strong>S의 속성값을 모두 가진 튜플에서 S 속성 제외</strong>하여 추출</td>
+          <td>-</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="section-title" style="font-size:1rem;margin-top:16px">🧮 일반 집합 연산자 <span class="badge badge-a">A등급</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>연산자</th><th>기호</th><th>설명</th><th>카디널리티</th></tr>
+        <tr>
+          <td><span class="key">합집합</span> (UNION)</td>
+          <td style="text-align:center">∪</td>
+          <td>두 릴레이션의 합집합. 중복 튜플 제거</td>
+          <td>R ∪ S ≤ |R| + |S|</td>
+        </tr>
+        <tr>
+          <td><span class="key">교집합</span> (INTERSECTION)</td>
+          <td style="text-align:center">∩</td>
+          <td>두 릴레이션의 교집합</td>
+          <td>R ∩ S ≤ min(|R|, |S|)</td>
+        </tr>
+        <tr>
+          <td><span class="key">차집합</span> (DIFFERENCE)</td>
+          <td style="text-align:center">—</td>
+          <td>두 릴레이션의 차집합</td>
+          <td>R — S ≤ |R|</td>
+        </tr>
+        <tr>
+          <td><span class="key">교차곱</span> (CARTESIAN PRODUCT)</td>
+          <td style="text-align:center">×</td>
+          <td>두 릴레이션의 순서쌍. 디그리 = 두 릴레이션 디그리 합</td>
+          <td>|R| × |S|</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🧪 이상(Anomaly) <span class="badge badge-a">A등급</span></div>
+    <div class="concept-box">
+      <p>이상 = DB 내 불필요한 중복으로 릴레이션 조작 시 발생하는 <span class="key">예기치 않은 문제</span></p>
+    </div>
+    <div class="card-grid">
+      <div class="card">
+        <h4>➕ 삽입 이상</h4>
+        <p>데이터 삽입 시 의도와 무관하게 <strong>원하지 않는 값들로 인해 삽입 불가</strong></p>
+      </div>
+      <div class="card">
+        <h4>➖ 삭제 이상</h4>
+        <p>튜플 삭제 시 의도와 무관한 값들도 함께 삭제되는 <strong>연쇄 삭제 현상</strong></p>
+      </div>
+      <div class="card">
+        <h4>✏️ 갱신 이상</h4>
+        <p>속성값 갱신 시 일부 튜플만 갱신되어 <strong>정보 불일치(Inconsistency)</strong> 발생</p>
+      </div>
+    </div>
+    <div class="warn-box">⚠️ 이상 현상을 제거하기 위한 과정이 바로 <strong>정규화(Normalization)</strong>!</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🔗 관계해석 <span class="badge badge-a">A등급</span></div>
+    <div class="concept-box">
+      <ul>
+        <li>관계해석(Relational Calculus) = 관계 데이터의 연산을 표현하는 방법</li>
+        <li>E. F. Codd가 수학의 <span class="key">Predicate Calculus(술어 해석)</span>에 기반을 두고 제안</li>
+        <li>원하는 정보가 <span class="key">무엇(What)인지만 정의</span>하는 <strong>비절차적(Non-procedural)</strong> 특성</li>
+        <li>관계대수는 절차적(How) ↔ 관계해석은 비절차적(What)</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== TAB 5: 정규화 ===== -->
+<div class="tab-content" id="t5">
+
+  <div class="section">
+    <div class="section-title">📊 함수적 종속 <span class="badge badge-a">A등급</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>종류</th><th>정의</th></tr>
+        <tr>
+          <td><span class="key">함수적 종속</span><br>X → Y</td>
+          <td>속성 X의 값 각각에 대해 항상 속성 Y의 값이 <strong>오직 하나</strong>만 연관 → Y는 X에 함수적 종속, X가 Y를 결정</td>
+        </tr>
+        <tr>
+          <td><span class="key">완전 함수적 종속</span></td>
+          <td>Y가 X 전체에 종속이면서 X의 <strong>어떠한 진부분 집합에도 종속이 아닌</strong> 경우</td>
+        </tr>
+        <tr>
+          <td><span class="key">부분 함수적 종속</span></td>
+          <td>Y가 X 전체에 종속이면서 X의 <strong>임의의 진부분 집합에도 종속</strong>인 경우 (복합키 일부로도 결정 가능)</td>
+        </tr>
+        <tr>
+          <td><span class="key">이행적 함수적 종속</span></td>
+          <td>X→Y이고 Y→Z일 때 X→Z를 만족하는 관계. <strong>간접 종속</strong></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📈 정규화 과정 <span class="badge badge-a">A등급</span></div>
+    <div class="warn-box">⭐ <strong>암기법: 도부이결다조</strong> (도메인 → 부분 → 이행 → 결정자 → 다치 → 조인)</div>
+
+    <div class="nf-flow" style="margin:16px 0">
+      <div class="nf-row">
+        <div class="nf-box" style="background:#fff3e0;border-color:#ff6d00">비정규 릴레이션</div>
+      </div>
+      <div class="nf-row" style="margin-left:60px;gap:4px">
+        <div style="color:#666;font-size:0.8rem">↓</div>
+        <div class="nf-cond">도메인이 원자값</div>
+      </div>
+      <div class="nf-row">
+        <div class="nf-box" style="background:#e8f5e9;border-color:#43a047">1NF</div>
+      </div>
+      <div class="nf-row" style="margin-left:60px;gap:4px">
+        <div style="color:#666;font-size:0.8rem">↓</div>
+        <div class="nf-cond">부분적 함수 종속 제거</div>
+      </div>
+      <div class="nf-row">
+        <div class="nf-box" style="background:#e8f5e9;border-color:#43a047">2NF</div>
+      </div>
+      <div class="nf-row" style="margin-left:60px;gap:4px">
+        <div style="color:#666;font-size:0.8rem">↓</div>
+        <div class="nf-cond">이행적 함수 종속 제거</div>
+      </div>
+      <div class="nf-row">
+        <div class="nf-box" style="background:#e3f2fd;border-color:#1976d2">3NF</div>
+      </div>
+      <div class="nf-row" style="margin-left:60px;gap:4px">
+        <div style="color:#666;font-size:0.8rem">↓</div>
+        <div class="nf-cond">결정자이면서 후보키가 아닌 것 제거</div>
+      </div>
+      <div class="nf-row">
+        <div class="nf-box" style="background:#e3f2fd;border-color:#1976d2">BCNF</div>
+      </div>
+      <div class="nf-row" style="margin-left:60px;gap:4px">
+        <div style="color:#666;font-size:0.8rem">↓</div>
+        <div class="nf-cond">다치 종속 제거</div>
+      </div>
+      <div class="nf-row">
+        <div class="nf-box" style="background:#f3e5f5;border-color:#8e24aa">4NF</div>
+      </div>
+      <div class="nf-row" style="margin-left:60px;gap:4px">
+        <div style="color:#666;font-size:0.8rem">↓</div>
+        <div class="nf-cond">조인 종속성 이용</div>
+      </div>
+      <div class="nf-row">
+        <div class="nf-box" style="background:#f3e5f5;border-color:#8e24aa">5NF</div>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>정규형</th><th>조건</th><th>중요도</th></tr>
+        <tr>
+          <td><strong>1NF</strong></td>
+          <td>모든 속성의 도메인이 <span class="key">원자값(Atomic Value)</span>만으로 구성</td>
+          <td>⭐⭐⭐</td>
+        </tr>
+        <tr>
+          <td><strong>2NF</strong></td>
+          <td>1NF + 기본키가 아닌 모든 속성이 기본키에 대해 <span class="key">완전 함수적 종속</span> (부분 종속 제거)</td>
+          <td>⭐⭐⭐</td>
+        </tr>
+        <tr>
+          <td><strong>3NF</strong></td>
+          <td>2NF + 기본키 아닌 속성이 기본키에 대해 <span class="key">이행적 함수 종속 불만족</span></td>
+          <td>⭐⭐⭐</td>
+        </tr>
+        <tr>
+          <td><strong>BCNF</strong></td>
+          <td>테이블 R의 <span class="key">모든 결정자가 후보키</span>인 정규형. 3NF보다 강함</td>
+          <td>⭐⭐⭐</td>
+        </tr>
+        <tr>
+          <td><strong>4NF</strong></td>
+          <td>BCNF + <span class="key">다중 값 종속(MVD)</span> A↠B 존재 시 모든 속성이 A에 함수적 종속</td>
+          <td>⭐⭐</td>
+        </tr>
+        <tr>
+          <td><strong>5NF</strong></td>
+          <td>4NF + <span class="key">모든 조인 종속(JD)</span>이 후보키를 통해서만 성립</td>
+          <td>⭐</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">↩️ 반정규화(Denormalization) <span class="badge badge-a">A등급</span></div>
+    <div class="concept-box">
+      <ul>
+        <li>시스템 <span class="key">성능 향상</span>과 개발·운영 편의성을 위해 정규화된 데이터 모델을 <strong>의도적으로 통합·중복·분리</strong>하는 행위</li>
+        <li>성능 향상 + 관리 효율성 증가, 그러나 <span class="key">데이터 일관성 및 정합성 저하</span> 가능성</li>
+        <li>과도한 반정규화는 오히려 성능 저하</li>
+      </ul>
+    </div>
+    <div class="warn-box">⚠️ 반정규화 = 정규화 원칙 위배 행위지만 <strong>성능 최적화</strong>를 위한 의도적 선택!</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📖 시스템 카탈로그 <span class="badge badge-b">B등급</span></div>
+    <div class="concept-box">
+      <ul>
+        <li>시스템 자체에 관련된 다양한 객체 정보를 포함하는 <span class="key">시스템 데이터베이스</span></li>
+        <li>사용자를 포함하여 DBMS에서 지원하는 모든 <span class="key">데이터 객체에 대한 정의·명세 정보</span> 유지관리</li>
+        <li>카탈로그가 생성되면 <span class="key">데이터 사전(Data Dictionary)</span>에 저장됨</li>
+        <li>좁은 의미로 카탈로그 = 데이터 사전이라고도 함</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== TAB 6: 트랜잭션 & 뷰 ===== -->
+<div class="tab-content" id="t6">
+
+  <div class="section">
+    <div class="section-title">🔄 트랜잭션의 특성 (ACID) <span class="badge badge-a">A등급</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>특성</th><th>영어</th><th>의미</th></tr>
+        <tr>
+          <td><span class="key">원자성</span></td>
+          <td>Atomicity</td>
+          <td>트랜잭션 연산은 DB에 <strong>모두 반영(Commit)되거나 전혀 반영되지 않아야(Rollback)</strong> 함. 분할 불가능한 최소 단위</td>
+        </tr>
+        <tr>
+          <td><span class="key">일관성</span></td>
+          <td>Consistency</td>
+          <td>트랜잭션 실행 성공 완료 후 항상 <strong>일관성 있는 DB 상태</strong>로 변환해야 함</td>
+        </tr>
+        <tr>
+          <td><span class="key">독립성</span><br>(격리성, 순차성)</td>
+          <td>Isolation</td>
+          <td>둘 이상의 트랜잭션이 동시 병행 실행 시 어느 하나의 트랜잭션 실행 중에 <strong>다른 트랜잭션의 연산이 끼어들 수 없음</strong></td>
+        </tr>
+        <tr>
+          <td><span class="key">영속성</span><br>(지속성)</td>
+          <td>Durability</td>
+          <td>성공적으로 완료된 트랜잭션 결과는 시스템이 <strong>고장나더라도 영구적으로 반영</strong>되어야 함</td>
+        </tr>
+      </table>
+    </div>
+    <div class="highlight-box">
+      💡 <strong>ACID 암기:</strong> 원자성(A) · 일관성(C) · 독립성(I) · 영속성(D)<br>
+      → <span class="key">A씨가 CI에 도착(D)</span> 하는 식으로 기억!
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📊 CRUD 분석 <span class="badge badge-c">C등급</span></div>
+    <div class="concept-box">
+      <ul>
+        <li>프로세스와 테이블 간에 <span class="key">CRUD 매트릭스</span>를 만들어 트랜잭션을 분석</li>
+        <li>많은 트랜잭션이 몰리는 테이블 파악 → 디스크 구성 시 유용</li>
+        <li>각 셀: <strong>C</strong>reate(생성) / <strong>R</strong>ead(읽기) / <strong>U</strong>pdate(갱신) / <strong>D</strong>elete(삭제)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🔍 인덱스(Index) <span class="badge badge-c">C등급</span></div>
+    <div class="concept-box">
+      <ul>
+        <li>데이터 레코드를 빠르게 접근하기 위해 <span class="key">&lt;키 값, 포인터&gt; 쌍</span>으로 구성되는 데이터 구조</li>
+        <li>레코드가 저장된 물리적 구조에 접근하는 방법 제공</li>
+        <li>인덱스를 통해 파일 레코드에 <strong>빠르게 액세스</strong> 가능</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">👁️ 뷰(View) <span class="badge badge-b">B등급</span></div>
+    <div class="concept-box">
+      <ul>
+        <li>사용자에게 <span class="key">접근이 허용된 자료만 제한적으로 보여주기 위해</span> 하나 이상의 기본 테이블에서 유도된 <strong>이름을 가지는 가상 테이블</strong></li>
+        <li>뷰가 정의된 기본 테이블이나 뷰 삭제 시 → 그 테이블/뷰를 기초로 정의된 <strong>다른 뷰도 자동 삭제</strong></li>
+        <li>뷰 정의: <strong>CREATE문</strong>, 제거: <strong>DROP문</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🧩 파티션(Partition)의 종류 <span class="badge badge-b">B등급</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>종류</th><th>설명</th><th>특징</th></tr>
+        <tr>
+          <td><span class="key">범위 분할</span><br>(Range Partitioning)</td>
+          <td>지정한 열의 값을 기준으로 분할</td>
+          <td>일별, 월별, 분기별 등에 사용</td>
+        </tr>
+        <tr>
+          <td><span class="key">해시 분할</span><br>(Hash Partitioning)</td>
+          <td>해시 함수 적용 결과값에 따라 데이터를 분할</td>
+          <td>데이터를 고르게 분산. 범위 분할의 단점 보완. 특정 파티션 위치 판단 불가. 고객번호·주민번호 등에 효과적</td>
+        </tr>
+        <tr>
+          <td><span class="key">조합 분할</span><br>(Composite Partitioning)</td>
+          <td>범위 분할 후 해시 함수 적용하여 재분할</td>
+          <td>범위 분할한 파티션이 너무 클 때 유용</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== TAB 7: 분산DB & 접근통제 ===== -->
+<div class="tab-content" id="t7">
+
+  <div class="section">
+    <div class="section-title">🌐 분산 데이터베이스의 목표 (투명성) <span class="badge badge-b">B등급</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>투명성</th><th>영어</th><th>설명</th></tr>
+        <tr>
+          <td><span class="key">위치 투명성</span></td>
+          <td>Location Transparency</td>
+          <td>DB의 실제 위치를 알 필요 없이 <strong>논리적 명칭</strong>만으로 액세스 가능</td>
+        </tr>
+        <tr>
+          <td><span class="key">중복 투명성</span></td>
+          <td>Replication Transparency</td>
+          <td>동일 데이터가 여러 곳에 중복되어도 사용자는 <strong>하나만 존재하는 것처럼</strong> 사용 가능</td>
+        </tr>
+        <tr>
+          <td><span class="key">병행 투명성</span></td>
+          <td>Concurrency Transparency</td>
+          <td>다수 트랜잭션이 동시에 실현되어도 <strong>트랜잭션 결과는 영향받지 않음</strong></td>
+        </tr>
+        <tr>
+          <td><span class="key">장애 투명성</span></td>
+          <td>Failure Transparency</td>
+          <td>트랜잭션·DBMS·네트워크·컴퓨터 장애에도 <strong>트랜잭션을 정확하게 처리</strong></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">⏱️ RTO / RPO <span class="badge badge-a">A등급</span></div>
+    <div class="card-grid">
+      <div class="card">
+        <h4>🕐 RTO (Recovery Time Objective)</h4>
+        <p><strong>목표 복구 시간</strong><br>비상사태 또는 업무 중단 시점으로부터 복구되어 가동될 때까지의 <span class="key">소요 시간</span><br><em>예) 장애 발생 후 6시간 내 복구</em></p>
+      </div>
+      <div class="card">
+        <h4>📍 RPO (Recovery Point Objective)</h4>
+        <p><strong>목표 복구 시점</strong><br>비상사태 또는 업무 중단 시점으로부터 데이터를 복구할 수 있는 <span class="key">기준점</span><br><em>예) 지난 주 금요일 백업 시점으로 복구</em></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🔐 접근통제 3가지 <span class="badge badge-a">A등급</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>방식</th><th>약어</th><th>핵심 개념</th><th>권한 지정</th></tr>
+        <tr>
+          <td><span class="key">임의 접근통제</span><br>(Discretionary AC)</td>
+          <td>DAC</td>
+          <td>데이터에 접근하는 <strong>사용자의 신원</strong>에 따라 접근 권한 부여. 객체를 생성한 사용자가 모든 권한 보유, 다른 사용자에게 허가 가능</td>
+          <td><strong>데이터 소유자</strong></td>
+        </tr>
+        <tr>
+          <td><span class="key">강제 접근통제</span><br>(Mandatory AC)</td>
+          <td>MAC</td>
+          <td>주체와 객체의 <strong>등급을 비교</strong>하여 접근 권한 부여. DB 객체별 보안 등급·사용자별 인가 등급 부여 가능</td>
+          <td><strong>시스템</strong></td>
+        </tr>
+        <tr>
+          <td><span class="key">역할기반 접근통제</span><br>(Role Based AC)</td>
+          <td>RBAC</td>
+          <td>사용자의 <strong>역할(Role)</strong>에 따라 접근 권한 부여. 임의·강제 접근통제의 단점 보완. <strong>다중 프로그래밍 환경에 최적화</strong></td>
+          <td><strong>중앙관리자</strong></td>
+        </tr>
+      </table>
+    </div>
+    <div class="highlight-box">
+      💡 DAC(소유자 결정) → MAC(시스템 결정, 등급 기반) → RBAC(관리자, 역할 기반) 순서로 중앙집중도 증가!
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">💾 DAS vs SAN <span class="badge badge-b">B등급</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>구분</th><th>DAS</th><th>SAN</th></tr>
+        <tr>
+          <td><strong>전체 이름</strong></td>
+          <td>Direct Attached Storage</td>
+          <td>Storage Area Network</td>
+        </tr>
+        <tr>
+          <td><strong>연결 방식</strong></td>
+          <td>서버와 저장장치를 <strong>전용 케이블로 직접 연결</strong></td>
+          <td>서버와 저장장치를 연결하는 <strong>전용 네트워크 별도 구성</strong>. 파이버 채널 스위치 사용</td>
+        </tr>
+        <tr>
+          <td><strong>파일 공유</strong></td>
+          <td>❌ 다른 서버 접근·파일 공유 불가</td>
+          <td>✅ 서버들이 저장장치·파일 공유 가능</td>
+        </tr>
+        <tr>
+          <td><strong>비유</strong></td>
+          <td>컴퓨터에 외장하드 연결</td>
+          <td>DAS(빠른 처리) + NAS(파일 공유) 장점 혼합</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== TAB 8: 기출 문제 ===== -->
+<div class="tab-content" id="t8">
+
+  <div class="section">
+    <div class="section-title">📝 2장 핵심 기출 10선</div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <div class="q-num">1</div>
+        <div class="q-text">데이터베이스의 스키마 3종류를 쓰고 각각을 간단히 설명하시오. <span class="badge badge-a">A</span></div>
+        <span class="arr">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-answer">
+          ① 외부 스키마: 각 사용자/응용 프로그래머 입장에서 필요로 하는 DB의 논리적 구조<br>
+          ② 개념 스키마: 전체 DB의 논리적 구조. 모든 응용 프로그램이 필요로 하는 데이터를 종합한 조직 전체 DB. 하나만 존재<br>
+          ③ 내부 스키마: 물리적 저장장치 입장에서 본 DB 구조. 실제 저장될 레코드 형식, 저장 방법, 물리적 순서 등을 나타냄
+        </div>
+        <div class="acc-explain">📌 핵심 포인트: 외부(개인 관점, 여러 개) → 개념(전체 논리, 하나만) → 내부(물리 저장)</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <div class="q-num">2</div>
+        <div class="q-text">키의 종류 중 후보키의 조건 2가지를 쓰시오. <span class="badge badge-a">A</span></div>
+        <span class="arr">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-answer">
+          ① 유일성(Unique): 하나의 키 값으로 하나의 튜플만을 유일하게 식별할 수 있어야 함<br>
+          ② 최소성(Minimality): 키를 구성하는 속성 하나를 제거하면 유일하게 식별할 수 없도록 꼭 필요한 최소의 속성으로 구성되어야 함
+        </div>
+        <div class="acc-explain">📌 슈퍼키는 유일성만 만족, 후보키는 유일성 + 최소성 둘 다 필요!</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <div class="q-num">3</div>
+        <div class="q-text">트랜잭션의 ACID 특성 4가지를 영문 약어와 함께 설명하시오. <span class="badge badge-a">A</span></div>
+        <span class="arr">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-answer">
+          ① Atomicity(원자성): 트랜잭션 연산은 모두 반영(Commit)되든지 전혀 반영되지 않도록(Rollback) 해야 함<br>
+          ② Consistency(일관성): 트랜잭션 성공 완료 시 항상 일관성 있는 DB 상태로 변환해야 함<br>
+          ③ Isolation(독립성): 병행 실행 중인 트랜잭션 실행에 다른 트랜잭션이 끼어들 수 없음<br>
+          ④ Durability(영속성): 완료된 트랜잭션 결과는 시스템 고장에도 영구적으로 반영되어야 함
+        </div>
+        <div class="acc-explain">📌 ACID = Atomicity + Consistency + Isolation + Durability</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <div class="q-num">4</div>
+        <div class="q-text">정규화 과정에서 1NF → 2NF로 변환할 때 제거하는 종속 관계를 쓰시오. <span class="badge badge-a">A</span></div>
+        <span class="arr">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-answer">부분 함수적 종속(Partial Functional Dependency) 제거</div>
+        <div class="acc-explain">📌 2NF: 1NF + 기본키가 아닌 모든 속성이 기본키 전체에 완전 함수적 종속. 복합키 일부에만 종속되는 속성을 별도 테이블로 분리</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <div class="q-num">5</div>
+        <div class="q-text">관계대수의 순수 관계 연산자 4가지를 기호와 함께 쓰시오. <span class="badge badge-a">A</span></div>
+        <span class="arr">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-answer">
+          ① Select (σ, 시그마): 조건을 만족하는 튜플 추출 (수평 연산)<br>
+          ② Project (π, 파이): 속성 리스트에 제시된 속성값 추출 (수직 연산)<br>
+          ③ Join (⋈): 공통 속성을 중심으로 두 릴레이션 합성<br>
+          ④ Division (÷): S의 속성값을 모두 가진 R의 튜플에서 S 속성 제외하여 추출
+        </div>
+        <div class="acc-explain">📌 Select = 행 선택(σ), Project = 열 선택(π). Join ≠ Cartesian Product</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <div class="q-num">6</div>
+        <div class="q-text">BCNF를 설명하고, 3NF와의 차이점을 서술하시오. <span class="badge badge-a">A</span></div>
+        <span class="arr">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-answer">
+          BCNF(Boyce-Codd Normal Form): 테이블 R에서 모든 결정자가 후보키인 정규형<br><br>
+          차이점: 3NF는 기본키가 아닌 속성의 이행적 종속을 제거한 정규형. BCNF는 3NF보다 강한 조건으로, 후보키가 여러 개이고 서로 중첩될 때 적용. 결정자이면서 후보키가 아닌 속성을 제거함
+        </div>
+        <div class="acc-explain">📌 정규화 강도: 1NF < 2NF < 3NF < BCNF < 4NF < 5NF</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <div class="q-num">7</div>
+        <div class="q-text">접근통제(Access Control) 방식 3가지를 영문 약어와 함께 설명하시오. <span class="badge badge-a">A</span></div>
+        <span class="arr">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-answer">
+          ① DAC(Discretionary Access Control, 임의 접근통제): 사용자의 신원에 따라 권한 부여. 데이터 소유자가 권한 지정<br>
+          ② MAC(Mandatory Access Control, 강제 접근통제): 주체와 객체의 등급을 비교하여 권한 부여. 시스템이 권한 지정<br>
+          ③ RBAC(Role Based Access Control, 역할기반 접근통제): 사용자의 역할에 따라 권한 부여. 중앙관리자가 권한 지정. DAC·MAC의 단점 보완
+        </div>
+        <div class="acc-explain">📌 DAC: 소유자 주도 / MAC: 시스템(등급) 주도 / RBAC: 관리자(역할) 주도</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <div class="q-num">8</div>
+        <div class="q-text">이상(Anomaly)의 3가지 종류를 설명하시오. <span class="badge badge-a">A</span></div>
+        <span class="arr">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-answer">
+          ① 삽입 이상(Insertion Anomaly): 데이터 삽입 시 의도와 무관하게 원하지 않는 값들로 인해 삽입이 불가능한 현상<br>
+          ② 삭제 이상(Deletion Anomaly): 튜플 삭제 시 의도와 무관한 값들도 함께 삭제되는 연쇄 삭제 현상<br>
+          ③ 갱신 이상(Update Anomaly): 속성값 갱신 시 일부 튜플만 갱신되어 정보 불일치(Inconsistency)가 발생하는 현상
+        </div>
+        <div class="acc-explain">📌 이상 제거 목적 = 정규화(Normalization). 삽입·삭제·갱신 이상 3종 세트로 암기!</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <div class="q-num">9</div>
+        <div class="q-text">분산 데이터베이스의 4가지 투명성을 쓰시오. <span class="badge badge-b">B</span></div>
+        <span class="arr">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-answer">
+          ① 위치 투명성(Location Transparency): DB의 실제 위치를 모르고도 논리적 명칭만으로 액세스<br>
+          ② 중복 투명성(Replication Transparency): 동일 데이터가 여러 곳에 있어도 하나처럼 사용<br>
+          ③ 병행 투명성(Concurrency Transparency): 다수 트랜잭션 동시 실행 시에도 결과 영향 없음<br>
+          ④ 장애 투명성(Failure Transparency): 시스템 장애에도 트랜잭션을 정확하게 처리
+        </div>
+        <div class="acc-explain">📌 위·중·병·장 4가지 투명성 암기!</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <div class="q-num">10</div>
+        <div class="q-text">RTO와 RPO의 차이점을 설명하시오. <span class="badge badge-a">A</span></div>
+        <span class="arr">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-answer">
+          RTO(Recovery Time Objective, 목표 복구 시간): 업무 중단 시점으로부터 복구되어 가동될 때까지의 소요 시간<br><br>
+          RPO(Recovery Point Objective, 목표 복구 시점): 업무 중단 시점으로부터 데이터를 복구할 수 있는 기준점(시점). 즉, 복구 시 어느 시점까지의 데이터를 보장할 수 있는가
+        </div>
+        <div class="acc-explain">📌 RTO = 얼마나 빨리 복구? (시간) / RPO = 어느 시점 데이터까지 복구? (시점)</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB 9: 암기 체크 ===== -->
+<div class="tab-content" id="t9">
+  <div class="section">
+    <div class="section-title">✅ 2장 핵심 암기 체크리스트</div>
+    <div class="check-header">
+      <span style="font-weight:700;color:var(--text-light);font-size:0.88rem">진행도</span>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      <span class="progress-text" id="prog-text">0 / 28</span>
+    </div>
+    <div id="check-list">
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">스키마 3종류 (외부·개념·내부) 각각의 특징 설명 가능 <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">개념 스키마는 하나만 존재한다는 것 암기 <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">DB 설계 순서 5단계 암기: 요개논물구 <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">개념적 설계 = E-R 다이어그램 작성, DBMS 독립적 <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">E-R 다이어그램 기호: 사각형(개체), 마름모(관계), 타원(속성) <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">튜플 수 = 카디널리티, 속성 수 = 디그리 <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">후보키 조건: 유일성(Unique) + 최소성(Minimality) <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">슈퍼키 = 유일성만 만족 (최소성 불만족) <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">외래키: 다른 릴레이션의 기본키를 참조. 없는 값 입력 불가 <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">무결성 3종류: 개체(기본키 NOT NULL/UNIQUE), 참조(외래키), 도메인 <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">순수 관계 연산자 4종: Select(σ)·Project(π)·Join(⋈)·Division(÷) <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Select = 수평(행), Project = 수직(열) <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">일반 집합 연산자 4종: ∪(합집합) ∩(교집합) —(차집합) ×(교차곱) <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">관계해석 = 비절차적 언어 (What만 정의), 관계대수 = 절차적 언어 <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">이상 3종류: 삽입 이상·삭제 이상·갱신 이상 <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">함수적 종속 X → Y 의미 이해 <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">정규화 단계 암기: 도부이결다조 (1NF~5NF) <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">1NF: 원자값, 2NF: 부분종속 제거, 3NF: 이행종속 제거, BCNF: 결정자=후보키 <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">반정규화 = 성능 향상 목적, 일관성·정합성 저하 가능 <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">ACID 4특성: 원자성·일관성·독립성·영속성 <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">뷰(View) = 가상 테이블, CREATE/DROP으로 관리 <span class="check-grade badge-b" style="background:#fff3e0;color:#ff6d00;border:1px solid #ff6d00">B</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">파티션 3종: 범위분할·해시분할·조합분할 <span class="check-grade badge-b" style="background:#fff3e0;color:#ff6d00;border:1px solid #ff6d00">B</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">분산DB 투명성 4종: 위치·중복·병행·장애 <span class="check-grade badge-b" style="background:#fff3e0;color:#ff6d00;border:1px solid #ff6d00">B</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">RTO(복구 소요 시간) vs RPO(복구 기준 시점) 구분 <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">DAC(소유자), MAC(시스템/등급), RBAC(관리자/역할) <span class="check-grade badge-a" style="background:#fce8e6;color:#ea4335;border:1px solid #ea4335">A</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">DAS = 직접 연결(외장하드), 파일 공유 불가 <span class="check-grade badge-b" style="background:#fff3e0;color:#ff6d00;border:1px solid #ff6d00">B</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">SAN = DAS+NAS 혼합, 파이버 채널, 파일 공유 가능 <span class="check-grade badge-c" style="background:#fffde7;color:#f9a825;border:1px solid #f9a825">C</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">시스템 카탈로그 = 데이터 사전에 저장되는 시스템 DB <span class="check-grade badge-b" style="background:#fff3e0;color:#ff6d00;border:1px solid #ff6d00">B</span></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function show(tabId, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toggleAcc(header) {
+  const body = header.nextElementSibling;
+  const isOpen = header.classList.contains('open');
+  document.querySelectorAll('.acc-header.open').forEach(h => {
+    h.classList.remove('open');
+    h.nextElementSibling.classList.remove('show');
+  });
+  if (!isOpen) {
+    header.classList.add('open');
+    body.classList.add('show');
+  }
+}
+
+const TOTAL_CHECKS = 28;
+function updateCheckProgress() {
+  const done = document.querySelectorAll('.check-item.done').length;
+  document.getElementById('prog-fill').style.width = (done / TOTAL_CHECKS * 100) + '%';
+  document.getElementById('prog-text').textContent = done + ' / ' + TOTAL_CHECKS;
+}
+
+function toggleCheck(item) {
+  item.classList.toggle('done');
+  const box = item.querySelector('.check-box');
+  box.textContent = item.classList.contains('done') ? '✓' : '';
+  updateCheckProgress();
+}
+
+updateCheckProgress();
+</script>
+</body>
+</html>
